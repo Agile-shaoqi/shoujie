@@ -15,7 +15,8 @@ jobs:
     timeout-minutes: 25
     env:
       ANDROID_SDK: C:\Android\android-sdk
-      SHOUJIE_KEYSTORE: ${{ github.workspace }}/build/ci-keystore.jks
+      # Keep the throwaway key outside build/: build.sh wipes that directory.
+      SHOUJIE_KEYSTORE: ${{ runner.temp }}/shoujie-ci-keystore.p12
       SHOUJIE_KEY_ALIAS: shoujie-ci
     steps:
       - uses: actions/checkout@v4
@@ -48,7 +49,6 @@ jobs:
       - name: Create a throwaway CI signing key (never the release key)
         shell: bash
         run: |
-          mkdir -p build
           PASS="ci-$(openssl rand -hex 24)"
           echo "::add-mask::$PASS"
           echo "SHOUJIE_KEY_PASS=$PASS" >> "$GITHUB_ENV"
