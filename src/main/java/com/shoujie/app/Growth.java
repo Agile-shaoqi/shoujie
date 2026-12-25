@@ -233,6 +233,26 @@ public final class Growth {
                 + Lang.t(" · 还差 ") + remain + Lang.t(" 经验，解锁") + reward;
     }
 
+    /**
+     * Lv.10 不是终点：外观全部解锁后，等级、经验和每周的成长记录仍会继续累积。
+     * 这段文字只依赖总经验，方便逻辑测试，也避免界面把成长写成“已完成”。
+     */
+    public static String longTermText(int totalExp) {
+        int safe = Math.max(0, totalExp);
+        int level = levelForExp(safe);
+        int next = nextStageLevel(level);
+        if (next == 0) {
+            int remain = Math.max(0, levelThreshold(level + 1) - safe);
+            return Lang.t("外观已全部解锁，成长仍在继续：向 Lv.") + (level + 1)
+                    + Lang.t(" 前进，还差 ") + remain
+                    + Lang.t(" 经验。每一级都会继续写进成长册。");
+        }
+        int remain = Math.max(0, levelThreshold(next) - safe);
+        return Lang.t("长期成长：先向 Lv.") + next + " " + stageName(next)
+                + Lang.t(" 前进，还差 ") + remain
+                + Lang.t(" 经验；外观全部解锁后，等级和经验仍会一级一级继续累积。");
+    }
+
     /** 纯函数，方便逻辑测试：当天剩余可互动次数。 */
     public static int remainingInteractions(boolean feed, int usedToday) {
         int limit = feed ? 1 : 3;

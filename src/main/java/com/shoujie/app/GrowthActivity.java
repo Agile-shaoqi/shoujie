@@ -34,6 +34,9 @@ public class GrowthActivity extends ShoujieActivity {
     private TextView inboxSummaryView;
     private LinearLayout weeklyReviewView;
     private Switch feedbackSwitch;
+    private final TextView[] growthTabs = new TextView[3];
+    private final View[] growthPanels = new View[3];
+    private int growthTab;
     private int collectionFilter;
     private final TextView[] foldHeaders = new TextView[3];
     private final View[] foldBodies = new View[3];
@@ -80,6 +83,7 @@ public class GrowthActivity extends ShoujieActivity {
         }
         bindFeedbackSwitch();
         setupFolds();
+        setupGrowthTabs();
         scene = (GrowthSceneView) findViewById(R.id.growth_scene_view);
         stateView = (TextView) findViewById(R.id.growth_scene_state);
         weatherView = (TextView) findViewById(R.id.growth_scene_weather);
@@ -157,6 +161,63 @@ public class GrowthActivity extends ShoujieActivity {
             Growth.setFeedbackEnabled(this, isChecked);
             if (isChecked) GrowthFeedback.sound(this);
         });
+    }
+
+    private void setupGrowthTabs() {
+        growthTabs[0] = (TextView) findViewById(R.id.growth_tab_grow);
+        growthTabs[1] = (TextView) findViewById(R.id.growth_tab_company);
+        growthTabs[2] = (TextView) findViewById(R.id.growth_tab_collect);
+        growthPanels[0] = findViewById(R.id.growth_panel_grow);
+        growthPanels[1] = findViewById(R.id.growth_panel_company);
+        growthPanels[2] = findViewById(R.id.growth_panel_collect);
+        growthTab = Math.max(0, Math.min(2, getPreferences(MODE_PRIVATE).getInt("growth_tab", 0)));
+        for (int i = 0; i < growthTabs.length; i++) {
+            final int index = i;
+            if (growthTabs[i] != null) {
+                growthTabs[i].setOnClickListener(v -> selectGrowthTab(index, true));
+            }
+        }
+        selectGrowthTab(growthTab, false);
+    }
+
+    private void selectGrowthTab(int index, boolean remember) {
+        growthTab = Math.max(0, Math.min(growthTabs.length - 1, index));
+        if (remember) getPreferences(MODE_PRIVATE).edit().putInt("growth_tab", growthTab).apply();
+        boolean animate = Anim.level(this) != Anim.OFF;
+        for (int i = 0; i < growthTabs.length; i++) {
+            boolean active = i == growthTab;
+            TextView tab = growthTabs[i];
+            if (tab != null) {
+                tab.setBackgroundResource(active ? R.drawable.bg_button_primary : 0);
+                tab.setTextColor(getColor(active ? R.color.white : R.color.accent_dark));
+                tab.setTypeface(active
+                        ? android.graphics.Typeface.DEFAULT_BOLD : android.graphics.Typeface.DEFAULT);
+                tab.setSelected(active);
+            }
+            View panel = growthPanels[i];
+            if (panel == null) continue;
+            boolean wasVisible = panel.getVisibility() == View.VISIBLE;
+            panel.animate().cancel();
+            panel.setTranslationY(0f);
+            if (active) {
+                panel.setVisibility(View.VISIBLE);
+                if (animate && !wasVisible) {
+                    panel.setAlpha(0f);
+                    panel.animate().alpha(1f).setDuration(Anim.duration(this, 180)).start();
+                } else {
+                    panel.setAlpha(1f);
+                }
+            } else {
+                panel.setVisibility(View.GONE);
+                panel.setAlpha(1f);
+            }
+        }
+        // “珍藏”只有图鉴一项，进入时自动展开，不再让用户看到一个折叠的空标签页。
+        if (growthTab == 2 && !foldOpen[0] && foldBodies[0] != null) {
+            foldOpen[0] = true;
+            updateFoldHeaders();
+            FoldAnim.setExpanded(foldBodies[0], true, animate, Anim.duration(this, 220));
+        }
     }
 
     private void showGrowthMoreDialog() {
@@ -590,10 +651,10 @@ public class GrowthActivity extends ShoujieActivity {
         updateFeedbackToggle();
 
         TextView nameView = (TextView) findViewById(R.id.growth_name);
-        if (nameView != null) nameView.setText(Growth.name(this) + " · Lv." + s.level);
+        if (nameView != null) nameView.setText(Growth.name(this));
         TextView personalityView = (TextView) findViewById(R.id.growth_personality);
         if (personalityView != null) personalityView.setText(
-                Growth.personalityLabel(Growth.personality(this)) + " · " + Growth.title(this));
+                Lang.t("性格：") + Growth.personalityLabel(Growth.personality(this)));
         TextView titleView = (TextView) findViewById(R.id.growth_title);
         if (titleView != null) titleView.setText(
                 Lang.t("称号：") + Growth.title(this) + Lang.t(" · 点击更换"));
@@ -604,6 +665,11 @@ public class GrowthActivity extends ShoujieActivity {
                     : Lang.t("成就徽章：") + Lang.t(rawBadge) + Lang.t(" · 点击更换"));
         }
         if (nextUnlockView != null) nextUnlockView.setText(Growth.nextUnlockText(s.totalExp));
+        TextView longTermView = (TextView) findViewById(R.id.growth_longterm);
+        if (longTermView != null) {
+            longTermView.setText(Growth.longTermText(s.totalExp));
+            longTermView.setLineSpacing(Util.dp(this, 2), 1f);
+        }
         if (careView != null) careView.setText(Growth.careStatus(this));
 
         TextView pill = (TextView) findViewById(R.id.growth_detail_level_pill);

@@ -1,3 +1,10 @@
+v3.1.6
+- Reorganized the sheep growth page into three sections: Grow, Together and Treasured. Levels and next goals, the mailbox and weekly review, and the title and badge collection no longer form one long list; the page remembers the last section.
+- The growth header no longer repeats the level or automatic title, keeping only the sheep name, personality, equipped title and badge. From Lv.10 onward a long-term goal explains that XP and levels keep accumulating even after every appearance is unlocked.
+- A still sheep scene no longer redraws at 20fps: idle drops to 8fps, clouds-only animation to about 11fps, while precipitation and actions stay smooth. Reduced motion leaves a 2fps state check, and the ticker stops while off-screen, paused or hidden. The scene bubble now uses a lightweight per-character reveal component instead of a permanent 25fps redraw.
+- The My growth card now uses the same sheep speech-bubble style, replacing the clashing thick pixel frame and wrapping text to fit its content. Scene accessibility text no longer repeats the final full stop, and the new section tabs have 44dp touch height and selected-state semantics.
+- Added logic tests for the long-term goal and scene frame pacing, with updated Chinese and English release notes.
+
 v3.1.5
 - Sheep growth stages arrive: a moss-green collar with a long brass bell at Lv.3, a coral knitted scarf at Lv.5, and a wildflower wreath at Lv.10. Accessories follow idle, walking, eating, sleeping and shaking, with per-frame sway; the tail outline, gaps and highlight were repaired too.
 - The growth page now shows the next appearance goal and XP needed, today's pet/grass counts, and context-aware companionship copy that responds to focus state, today's list, weather and streak.

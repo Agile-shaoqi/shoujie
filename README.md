@@ -73,8 +73,8 @@ python3 tools/release_github.py --forget-token   # 需要时清除本机保存�
 
 ## 更新版本
 
-1. 编辑 `version.properties` 的 `VERSION_NAME`（如 `3.1.5`）和 `VERSION_CODE`（必须递增，如 `308`）。
-2. 在 `src/main/assets/changelog_zh.txt` 与 `changelog_en.txt` 顶部各加同名 `v3.1.5` 段。
+1. 编辑 `version.properties` 的 `VERSION_NAME`（如 `3.1.6`）和 `VERSION_CODE`（必须递增，如 `309`）。
+2. 在 `src/main/assets/changelog_zh.txt` 与 `changelog_en.txt` 顶部各加同名 `v3.1.6` 段。
 3. 运行 `./release.sh` 做本地验证，再运行 `./release.sh --publish`。
 
 版本只从 `version.properties` 读取；不需要在 `build.sh` 手改版本，APK 文件名自动为

@@ -2937,6 +2937,23 @@ public final class Lang {
         XML_ZH_EN.put("小羊信箱", "Sheep Mailbox");
         XML_ZH_EN.put("小羊把想说的话收在这里。", "The sheep keeps everything it wants to say here.");
         XML_ZH_EN.put("本周回顾", "This week in review");
+        XML_ZH_EN.put("成长", "Grow");
+        ZH_EN.put("成长", "Grow");
+        XML_ZH_EN.put("陪伴", "Together");
+        ZH_EN.put("陪伴", "Together");
+        XML_ZH_EN.put("珍藏", "Treasured");
+        ZH_EN.put("珍藏", "Treasured");
+        XML_ZH_EN.put("更远的成长", "The road ahead");
+        ZH_EN.put("更远的成长", "The road ahead");
+        ZH_EN.put("外观已全部解锁，成长仍在继续：向 Lv.", "Every look is unlocked; your growth continues: head for Lv.");
+        ZH_EN.put(" 经验。每一级都会继续写进成长册。", " XP. Every new level keeps writing into your growth book.");
+        ZH_EN.put("长期成长：先向 Lv.", "Long-term growth: first head for Lv.");
+        ZH_EN.put(" 前进，还差 ", " — still ");
+        ZH_EN.put(" 经验；外观全部解锁后，等级和经验仍会一级一级继续累积。", " XP away. After every look is unlocked, levels and XP keep adding up one step at a time.");
+        ZH_EN.put("小羊成长场景", "Sheep growth scene");
+        ZH_EN.put("点按摸摸小羊，长按喂草", "Tap to pet the sheep, long-press to offer grass");
+        ZH_EN.put("摸摸小羊", "Pet the sheep");
+        ZH_EN.put("喂小羊吃草", "Offer grass to the sheep");
 
     }
 

@@ -15,6 +15,7 @@ import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
+import android.view.accessibility.AccessibilityNodeInfo;
 
 import java.io.InputStream;
 import java.util.HashMap;
@@ -25,7 +26,7 @@ import java.util.Random;
 /**
  * 小羊成长详情页的活场景：
  * 底图（四时光×四天气无羊）、雨/雪/云叠加层、五种羊行为与左右朝向。
- * 动画等级为“关”时也照常运行；页面不可见时停止。
+ * 页面不可见时立即停止；关闭动画后不再播放逐帧动画，只保留低频率的状态切换。
  */
 public class GrowthSceneView extends View {
     public interface Listener {
@@ -68,6 +69,9 @@ public class GrowthSceneView extends View {
     private int weather = -1;
     private int season = -1;
     private int sheepStage = 0;
+    private boolean reduceMotion;
+    private long assetCheckAt;
+    private String lastBehaviorLabel = "";
     private Bitmap base;
     private Bitmap[] cloudFrames;
     private Bitmap[] rainFrames;
@@ -104,7 +108,7 @@ public class GrowthSceneView extends View {
             lastTick = now;
             update(now, dt);
             invalidate();
-            handler.postDelayed(this, 50L);
+            handler.postDelayed(this, nextTickDelay(now));
         }
     };
 
@@ -113,7 +117,7 @@ public class GrowthSceneView extends View {
         public void run() {
             if (!touchOnSheep) return;
             longPressFired = true;
-            react("feed");
+            performLongClick();
         }
     };
 
@@ -138,6 +142,11 @@ public class GrowthSceneView extends View {
         bubbleShadowPaint.setAntiAlias(false);
         bubbleShadowPaint.setColor(PixelBubble.SHADOW);
         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
+        setClickable(true);
+        setLongClickable(true);
+        setFocusable(true);
+        setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
+        updateAccessibilityDescription();
     }
 
     public void setListener(Listener listener) {
@@ -151,11 +160,16 @@ public class GrowthSceneView extends View {
         bubbleText = text;
         bubbleLines = null;
         bubbleStart = SystemClock.uptimeMillis();
+        updateAccessibilityDescription();
         invalidate();
     }
 
     public void setActive(boolean active) {
         wantedActive = active;
+        if (active) {
+            reduceMotion = Anim.level(getContext()) == Anim.OFF;
+            ensureAssets();
+        }
         updateRunning();
     }
 
@@ -164,6 +178,8 @@ public class GrowthSceneView extends View {
         Context c = getContext();
         if (c == null) return;
         setBubble(Growth.interact(c, kind));
+        ensureAssets();
+        if (!bubbleText.isEmpty()) announceForAccessibility(bubbleText);
         if (listener != null) listener.onInteracted();
         GrowthFeedback.haptic(this, "feed".equals(kind));
         GrowthFeedback.sound(c);
@@ -174,6 +190,43 @@ public class GrowthSceneView extends View {
         notifyBehavior();
         if (shouldRun()) startTicking();
         invalidate();
+    }
+
+    @Override
+    public boolean performClick() {
+        super.performClick();
+        react("pet");
+        return true;
+    }
+
+    @Override
+    public boolean performLongClick() {
+        super.performLongClick();
+        react("feed");
+        return true;
+    }
+
+    @Override
+    public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+        super.onInitializeAccessibilityNodeInfo(info);
+        info.setContentDescription(accessibilityDescription());
+        info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                AccessibilityNodeInfo.ACTION_CLICK, Lang.t("摸摸小羊")));
+        info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                AccessibilityNodeInfo.ACTION_LONG_CLICK, Lang.t("喂小羊吃草")));
+    }
+
+    @Override
+    public boolean performAccessibilityAction(int action, android.os.Bundle arguments) {
+        if (action == AccessibilityNodeInfo.ACTION_CLICK) {
+            performClick();
+            return true;
+        }
+        if (action == AccessibilityNodeInfo.ACTION_LONG_CLICK) {
+            performLongClick();
+            return true;
+        }
+        return super.performAccessibilityAction(action, arguments);
     }
 
     private boolean isOnSheep(float x, float y) {
@@ -217,7 +270,7 @@ public class GrowthSceneView extends View {
                     boolean tap = !longPressFired && elapsed < 520L
                             && dx * dx + dy * dy <= touchSlop * touchSlop;
                     touchOnSheep = false;
-                    if (tap) react("pet");
+                    if (tap) performClick();
                     return true;
                 }
                 return false;
@@ -280,6 +333,7 @@ public class GrowthSceneView extends View {
         if (ticking) return;
         ticking = true;
         lastTick = 0L;
+        reduceMotion = Anim.level(getContext()) == Anim.OFF;
         ensureAssets();
         if (behaviorStart == 0L) {
             behaviorStart = SystemClock.uptimeMillis();
@@ -296,8 +350,7 @@ public class GrowthSceneView extends View {
     }
 
     private void update(long now, long dt) {
-        tickCount++;
-        if (tickCount % 40 == 0) {
+        if (now >= assetCheckAt) {
             boolean changed = ensureAssets();
             if (changed) nextSwitch = 0L;
         }
@@ -310,7 +363,7 @@ public class GrowthSceneView extends View {
         if ("look".equals(behavior)) {
             direction = ((now - behaviorStart) / 1300L) % 2L == 0L ? 0 : 1;
         }
-        if ("walk".equals(behavior)) {
+        if ("walk".equals(behavior) && !reduceMotion) {
             float speed = 14f * dt / 1000f;
             if (sheepX < sheepTarget) {
                 sheepX = Math.min(sheepTarget, sheepX + speed);
@@ -320,6 +373,28 @@ public class GrowthSceneView extends View {
                 direction = 0;
             }
         }
+    }
+
+    /** 逐帧动作和雨雪才需要较密的帧；静止场景降低到 6–8fps，关闭动画后只留 2fps 状态检查。 */
+    private long nextTickDelay(long now) {
+        long bubbleMs = Math.max(0, bubbleText.length()) * BUBBLE_CHAR_MS + 80L;
+        boolean bubbleAnimating = !bubbleText.isEmpty() && now - bubbleStart < bubbleMs;
+        return tickDelayMs(reduceMotion, behavior,
+                rainFrames != null || snowFrames != null, cloudFrames != null, bubbleAnimating);
+    }
+
+    /**
+     * 纯函数策略，供 JVM 逻辑测试核对不同场景的调度频率；实际 ticker 也只调用这一处。
+     */
+    public static long tickDelayMs(boolean reduceMotion, String behavior,
+                                   boolean precipitation, boolean clouds, boolean bubbleAnimating) {
+        if (reduceMotion) return 500L;
+        if ("walk".equals(behavior)) return 33L;
+        if ("hop".equals(behavior) || "shake".equals(behavior)) return 50L;
+        if (precipitation) return 70L;
+        if (clouds) return 90L;
+        if (bubbleAnimating) return 50L;
+        return 120L;
     }
 
     private boolean ensureAssets() {
@@ -351,6 +426,7 @@ public class GrowthSceneView extends View {
         if (grass == null) grass = loadBitmap("growth/props/grass.png");
         if (zzz == null) zzz = loadBitmap("growth/props/zzz.png");
         weatherStart = SystemClock.uptimeMillis();
+        assetCheckAt = weatherStart + 60_000L;
         return true;
     }
 
@@ -403,6 +479,10 @@ public class GrowthSceneView extends View {
         }
         // 雨雪天不允许吃草（权重已为 0，这里再兜底，避免旧行为残留）。
         if (wet && "eat".equals(next)) next = p == Growth.PERIOD_NIGHT ? "sleep" : "idle";
+        // 关闭动画时不走位、不蹦跳、不抖动；情景切换仍按低频计时发生。
+        if (reduceMotion && ("walk".equals(next) || "hop".equals(next) || "shake".equals(next))) {
+            next = "idle";
+        }
         // 避免连续重复同一个动作；夜间允许连续睡，让睡眠更连贯。
         boolean keepSleep = p == Growth.PERIOD_NIGHT && "sleep".equals(next)
                 && random.nextInt(100) < 78;
@@ -465,7 +545,6 @@ public class GrowthSceneView extends View {
     }
 
     private void notifyBehavior() {
-        if (listener == null) return;
         String label;
         if ("eat".equals(behavior)) label = Lang.t("正在吃草");
         else if ("sleep".equals(behavior)) label = Lang.t("正在睡觉");
@@ -474,7 +553,29 @@ public class GrowthSceneView extends View {
         else if ("hop".equals(behavior)) label = Lang.t("开心地跳了跳");
         else if ("look".equals(behavior)) label = Lang.t("东张西望");
         else label = Lang.t("安静待着");
-        listener.onBehaviorChanged(label);
+        lastBehaviorLabel = label;
+        updateAccessibilityDescription();
+        if (listener != null) listener.onBehaviorChanged(label);
+    }
+
+    private String accessibilityDescription() {
+        StringBuilder out = new StringBuilder();
+        out.append(Lang.t("小羊成长场景"));
+        if (lastBehaviorLabel != null && !lastBehaviorLabel.isEmpty()) {
+            out.append("，").append(lastBehaviorLabel);
+        }
+        if (bubbleText != null && !bubbleText.isEmpty()) {
+            out.append("。").append(bubbleText);
+            if (!bubbleText.endsWith("。") && !bubbleText.endsWith(".")) out.append("。");
+        } else {
+            out.append("。");
+        }
+        out.append(Lang.t("点按摸摸小羊，长按喂草"));
+        return out.toString();
+    }
+
+    private void updateAccessibilityDescription() {
+        setContentDescription(accessibilityDescription());
     }
 
     private Bitmap[] actionFrames(String action, int dir) {
@@ -532,21 +633,21 @@ public class GrowthSceneView extends View {
         drawSeasonTint(canvas, now);
         // 天气动态层：云层慢摆，雨雪使用 8 帧循环；底图本身不带雨丝/雪花。
         if (cloudFrames != null) {
-            int fi = (int) (((now - weatherStart) / 180L) % cloudFrames.length);
+            int fi = reduceMotion ? 0 : (int) (((now - weatherStart) / 180L) % cloudFrames.length);
             drawBitmap(canvas, cloudFrames[fi], 0f, 0f);
         }
         if (rainFrames != null) {
-            int fi = (int) (((now - weatherStart) / 80L) % rainFrames.length);
+            int fi = reduceMotion ? 0 : (int) (((now - weatherStart) / 80L) % rainFrames.length);
             drawBitmap(canvas, rainFrames[fi], 0f, 0f);
         }
         if (snowFrames != null) {
-            int fi = (int) (((now - weatherStart) / 110L) % snowFrames.length);
+            int fi = reduceMotion ? 0 : (int) (((now - weatherStart) / 110L) % snowFrames.length);
             drawBitmap(canvas, snowFrames[fi], 0f, 0f);
         }
         drawSeasonParticles(canvas, now);
         Bitmap[] frames = actionFrames(behavior, direction);
         int idx = actionIndex(behavior);
-        int fi = (int) (((now - behaviorStart) / FRAME_MS[idx]) % frames.length);
+        int fi = reduceMotion ? 0 : (int) (((now - behaviorStart) / FRAME_MS[idx]) % frames.length);
         if ("eat".equals(behavior)) {
             float gx = direction == 1 ? sheepX + 70f : sheepX + 2f;
             drawBitmap(canvas, grass, gx, SHEEP_Y + 40f);
@@ -643,7 +744,7 @@ public class GrowthSceneView extends View {
         canvas.drawRect(tailX - 2f, tailTop + 1f, tailX + 2f, tailTop + 3f, bubbleBorderPaint);
         canvas.drawRect(tailX - 1f, tailTop + 1f, tailX + 1f, tailTop + 2f, bubbleFillPaint);
 
-        int reveal = (int) ((now - bubbleStart) / BUBBLE_CHAR_MS);
+        int reveal = reduceMotion ? Integer.MAX_VALUE : (int) ((now - bubbleStart) / BUBBLE_CHAR_MS);
         if (reveal < 1) reveal = 1;
         PixelBubble.drawText(canvas, bubbleLines, bubbleX + paddingX,
                 bubbleY + paddingY + 8.2f, lineHeight, reveal, bubbleTextPaint);

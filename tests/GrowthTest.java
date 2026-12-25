@@ -39,6 +39,30 @@ public class GrowthTest {
         check(goal10.contains("Lv.10") && goal10.contains("4000") && goal10.contains("野花环"), "goal lv10");
         String goalDone = com.shoujie.app.Growth.nextUnlockText(5400);
         check(goalDone.contains("已解锁全部成长外观"), "goal complete");
+        String longEarly = com.shoujie.app.Growth.longTermText(0);
+        check(longEarly.contains("Lv.3") && longEarly.contains("500")
+                && longEarly.contains("一级一级继续累积"), "long-term before first look");
+        String longMiddle = com.shoujie.app.Growth.longTermText(500);
+        check(longMiddle.contains("Lv.5") && longMiddle.contains("900"), "long-term before scarf");
+        String longBeforeLv10 = com.shoujie.app.Growth.longTermText(1400);
+        check(longBeforeLv10.contains("Lv.10") && longBeforeLv10.contains("4000"), "long-term before Lv.10");
+        String longAfterLv10 = com.shoujie.app.Growth.longTermText(5400);
+        check(longAfterLv10.contains("Lv.11") && longAfterLv10.contains("1100")
+                && longAfterLv10.contains("成长仍在继续"), "long-term continues after Lv.10");
+        String longHigh = com.shoujie.app.Growth.longTermText(20000);
+        check(longHigh.contains("Lv.") && longHigh.contains("成长仍在继续"), "long-term never ends");
+        check(com.shoujie.app.GrowthSceneView.tickDelayMs(true, "walk", true, true, true) == 500L,
+                "reduce motion keeps only a slow status tick");
+        check(com.shoujie.app.GrowthSceneView.tickDelayMs(false, "walk", false, false, false) == 33L,
+                "walking keeps smooth frame pacing");
+        check(com.shoujie.app.GrowthSceneView.tickDelayMs(false, "idle", false, false, false) == 120L,
+                "still scene avoids the old 20fps redraw loop");
+        check(com.shoujie.app.GrowthSceneView.tickDelayMs(false, "idle", true, false, false) == 70L,
+                "rain and snow can animate faster");
+        check(com.shoujie.app.GrowthSceneView.tickDelayMs(false, "idle", false, true, false) == 90L,
+                "drifting clouds use a gentle cadence");
+        check(com.shoujie.app.GrowthSceneView.tickDelayMs(false, "idle", false, false, true) == 50L,
+                "typing bubble reveals promptly");
         System.out.println("GrowthTest passed");
     }
     private static void check(boolean ok, String msg) {
