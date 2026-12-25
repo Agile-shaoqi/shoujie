@@ -33,3 +33,4 @@ java -cp "build/test-classes${CP_SEP}build/classes${CP_SEP}$PLATFORM" com.shouji
 "$PY" tests/translation_audit.py
 "$PY" tests/design_audit.py
 "$PY" tests/visual_polish_test.py
+"$PY" tests/growth_asset_check.py

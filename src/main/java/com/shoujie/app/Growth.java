@@ -57,6 +57,10 @@ public final class Growth {
     private static final String KEY_FEEDBACK = "growth_feedback";
     private static final String KEY_PERSONALITY = "growth_personality";
     private static final String KEY_UNREAD_LETTER = "growth_unread_letter";
+    private static final String KEY_SELECTED_TITLE = "growth_selected_title";
+    private static final String KEY_SELECTED_BADGE = "growth_selected_badge";
+    private static final String KEY_INBOX = "growth_inbox";
+    private static final int INBOX_LIMIT = 40;
     public static final int PERSONALITY_CALM = 0;
     public static final int PERSONALITY_LIVELY = 1;
     public static final int PERSONALITY_FOODIE = 2;
@@ -87,6 +91,30 @@ public final class Growth {
         public String name;
         public String condition;
         public boolean unlocked;
+    }
+
+    public static final class CareState {
+        public int pet;
+        public int feed;
+        public int petTotal;
+        public int feedTotal;
+
+        public int petLeft() {
+            return Math.max(0, 3 - pet);
+        }
+
+        public int feedLeft() {
+            return Math.max(0, 1 - feed);
+        }
+    }
+
+    public static final class LetterItem {
+        public String id;
+        public String date;
+        public String title;
+        public String body;
+        public String kind;
+        public boolean unread;
     }
 
     public static final class ImportResult {
@@ -164,6 +192,51 @@ public final class Growth {
         int level = 1;
         while (levelThreshold(level + 1) <= safe) level++;
         return level;
+    }
+
+    /** 已确认的成长外观分为 1 / 3 / 5 / 10 级四档。 */
+    public static int stageForLevel(int level) {
+        if (level >= 10) return 10;
+        if (level >= 5) return 5;
+        if (level >= 3) return 3;
+        return 1;
+    }
+
+    /** 下一个会换外观的等级；已经解锁全部外观时返回 0。 */
+    public static int nextStageLevel(int level) {
+        if (level < 3) return 3;
+        if (level < 5) return 5;
+        if (level < 10) return 10;
+        return 0;
+    }
+
+    public static String stageName(int level) {
+        int stage = stageForLevel(level);
+        if (stage == 3) return Lang.t("听见你啦");
+        if (stage == 5) return Lang.t("暖暖陪伴");
+        if (stage == 10) return Lang.t("草原小寿星");
+        return Lang.t("初来报到");
+    }
+
+    /** 等级卡上的下一阶段目标；和四档外观资源共用同一组等级常量。 */
+    public static String nextUnlockText(int totalExp) {
+        int safe = Math.max(0, totalExp);
+        int level = levelForExp(safe);
+        int next = nextStageLevel(level);
+        if (next == 0) return Lang.t("已解锁全部成长外观：草原小寿星");
+        int remain = Math.max(0, levelThreshold(next) - safe);
+        String reward;
+        if (next == 3) reward = Lang.t("苔绿项圈与小铜铃");
+        else if (next == 5) reward = Lang.t("珊瑚色针织围巾");
+        else reward = Lang.t("草原小寿星野花环");
+        return Lang.t("下一目标：Lv.") + next + " " + stageName(next)
+                + Lang.t(" · 还差 ") + remain + Lang.t(" 经验，解锁") + reward;
+    }
+
+    /** 纯函数，方便逻辑测试：当天剩余可互动次数。 */
+    public static int remainingInteractions(boolean feed, int usedToday) {
+        int limit = feed ? 1 : 3;
+        return Math.max(0, limit - Math.max(0, usedToday));
     }
 
     /** 幂等同步：把已结束的专注、已完成计划和打卡补进成长账本。 */
@@ -250,7 +323,13 @@ public final class Growth {
         r.seconds = seconds;
         r.label = label;
         String letter = letter(c, r);
-        if (letter != null && !letter.isEmpty()) setUnreadLetter(c, letter);
+        if (letter != null && !letter.isEmpty()) {
+            setUnreadLetter(c, letter);
+            String title = KIND_FOCUS.equals(kind) ? "专注来信"
+                    : KIND_PLAN.equals(kind) ? "计划来信" : "打卡来信";
+            appendInbox(c, "event:" + System.currentTimeMillis() + ":" + kind,
+                    title, letter, kind, true);
+        }
     }
 
     // ------------------------------------------------------------------ name / interactions / rewards
@@ -294,28 +373,48 @@ public final class Growth {
         return Lang.t("安静");
     }
 
+    /** 今日已摸摸 / 已喂草和累计次数；跨日自动按新的一天计算。 */
+    public static CareState careState(Context c) {
+        CareState state = new CareState();
+        if (c == null) return state;
+        SharedPreferences p = c.getSharedPreferences(PREF, Context.MODE_PRIVATE);
+        String today = Util.today();
+        boolean sameDay = today.equals(p.getString(KEY_INTERACT_DATE, ""));
+        state.pet = sameDay ? Math.max(0, p.getInt(KEY_PET_COUNT, 0)) : 0;
+        state.feed = sameDay ? Math.max(0, p.getInt(KEY_FEED_COUNT, 0)) : 0;
+        state.petTotal = Math.max(0, p.getInt(KEY_PET_TOTAL, 0));
+        state.feedTotal = Math.max(0, p.getInt(KEY_FEED_TOTAL, 0));
+        return state;
+    }
+
     /** Gentle interactions for the detail scene. No currency or punishment. */
     public static String interact(Context c, String kind) {
         if (c == null) return "";
         SharedPreferences p = c.getSharedPreferences(PREF, Context.MODE_PRIVATE);
         String today = Util.today();
         boolean dayChanged = !today.equals(p.getString(KEY_INTERACT_DATE, ""));
-        int pet = dayChanged ? 0 : p.getInt(KEY_PET_COUNT, 0);
-        int feed = dayChanged ? 0 : p.getInt(KEY_FEED_COUNT, 0);
+        int pet = dayChanged ? 0 : Math.max(0, p.getInt(KEY_PET_COUNT, 0));
+        int feed = dayChanged ? 0 : Math.max(0, p.getInt(KEY_FEED_COUNT, 0));
         int personality = personality(c);
+        int petTotal = Math.max(0, p.getInt(KEY_PET_TOTAL, 0));
+        int feedTotal = Math.max(0, p.getInt(KEY_FEED_TOTAL, 0));
         String message;
+        boolean accepted;
         if ("feed".equals(kind)) {
-            if (feed < 1) {
+            accepted = feed < 1;
+            if (accepted) {
                 message = personality == PERSONALITY_LIVELY ? "小羊几口就把草吃完了，还想再来一点。"
                         : personality == PERSONALITY_FOODIE ? "小羊嚼得特别认真，连嘴角都沾了草屑。"
                         : personality == PERSONALITY_SLEEPY ? "小羊慢悠悠地嚼着，眼睛快闭上了。"
                         : "小羊嚼嚼嚼，把草吃得干干净净。";
                 feed++;
+                feedTotal++;
             } else {
                 message = "今天的草已经够啦，小羊肚子圆圆的。";
             }
         } else {
-            if (pet < 3) {
+            accepted = pet < 3;
+            if (accepted) {
                 String[] lines;
                 if (personality == PERSONALITY_LIVELY) {
                     lines = new String[]{"小羊开心地蹦了一下，蹭了蹭你的手。", "小羊围着你转了一圈，尾巴摇个不停。", "小羊兴奋地抖了抖毛。"};
@@ -328,14 +427,12 @@ public final class Growth {
                 }
                 message = lines[pet % lines.length];
                 pet++;
+                petTotal++;
             } else {
                 message = "今天已经摸得很满足啦，小羊要去晒太阳了。";
             }
         }
-        int petTotal = p.getInt(KEY_PET_TOTAL, 0);
-        int feedTotal = p.getInt(KEY_FEED_TOTAL, 0);
-        if ("feed".equals(kind)) feedTotal++;
-        else petTotal++;
+        // 超过每日上限的点击只给回应，不再累计总次数，也不歪曲“第一次摸摸/喂草”。
         p.edit().putString(KEY_INTERACT_DATE, today)
                 .putInt(KEY_PET_COUNT, pet).putInt(KEY_FEED_COUNT, feed)
                 .putInt(KEY_PET_TOTAL, petTotal).putInt(KEY_FEED_TOTAL, feedTotal).apply();
@@ -1011,8 +1108,16 @@ public final class Growth {
         return sheep + Lang.t("：") + Lang.t(lines[Math.floorMod((int) (r.seconds + r.exp), lines.length)]);
     }
 
-    /** A current title derived from real growth data; no appearance changes. */
+    /** A currently worn title; an unlocked title chosen by the user overrides the automatic one. */
     public static String title(Context c) {
+        if (c == null) return Lang.t("初来报到");
+        String worn = c.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+                .getString(KEY_SELECTED_TITLE, "");
+        if (worn != null && !worn.isEmpty()) {
+            for (Title t : titles(c)) {
+                if (t.name.equals(worn) && t.unlocked) return Lang.t(t.name);
+            }
+        }
         Snapshot s = snapshot(c);
         if (s.level >= 10 || s.focusSeconds >= 50L * 3600L) return Lang.t("草原守望者");
         if (s.focusSeconds >= 10L * 3600L) return Lang.t("长跑选手");
@@ -1023,6 +1128,96 @@ public final class Growth {
         if (s.checkinDone >= 50) return Lang.t("打卡达人");
         if (s.focusSeconds >= 3600L) return Lang.t("专注新星");
         return Lang.t("初来报到");
+    }
+
+    public static String selectedTitleName(Context c) {
+        if (c == null) return "";
+        String v = c.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+                .getString(KEY_SELECTED_TITLE, "");
+        return v == null ? "" : v;
+    }
+
+    /** The title the sheep would use without a manual choice. */
+    public static String automaticTitle(Context c) {
+        Snapshot s = snapshot(c);
+        if (s.level >= 10 || s.focusSeconds >= 50L * 3600L) return Lang.t("草原守望者");
+        if (s.streakDays >= 21) return Lang.t("晨昏同路人");
+        if (s.streakDays >= 7) return Lang.t("暖灯守护者");
+        return Lang.t("初来报到");
+    }
+
+    /** Store a title only when it is unlocked; empty clears the selection. */
+    public static boolean setSelectedTitle(Context c, String rawName) {
+        if (c == null) return false;
+        if (rawName == null || rawName.isEmpty()) {
+            c.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit()
+                    .remove(KEY_SELECTED_TITLE).apply();
+            return true;
+        }
+        for (Title t : titles(c)) {
+            if (t.name.equals(rawName) && t.unlocked) {
+                c.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit()
+                        .putString(KEY_SELECTED_TITLE, rawName).apply();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static String selectedBadgeKey(Context c) {
+        if (c == null) return "";
+        String v = c.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+                .getString(KEY_SELECTED_BADGE, "");
+        return v == null ? "" : v;
+    }
+
+    /** Toggle a collected achievement as the badge shown next to the title. */
+    public static boolean setSelectedBadge(Context c, String key) {
+        if (c == null) return false;
+        SharedPreferences p = c.getSharedPreferences(PREF, Context.MODE_PRIVATE);
+        if (key == null || key.isEmpty()) {
+            p.edit().remove(KEY_SELECTED_BADGE).apply();
+            return true;
+        }
+        Snapshot s = snapshot(c);
+        for (Achievement a : s.achievements) {
+            if (a.key.equals(key) && a.unlocked) {
+                p.edit().putString(KEY_SELECTED_BADGE, key).apply();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean toggleBadge(Context c, String key) {
+        if (c == null || key == null || key.isEmpty()) return false;
+        String current = selectedBadgeKey(c);
+        return setSelectedBadge(c, key.equals(current) ? "" : key);
+    }
+
+    /** Raw achievement title for the worn badge, or empty if none / no longer unlocked. */
+    public static String selectedBadgeTitle(Context c) {
+        String key = selectedBadgeKey(c);
+        if (key.isEmpty()) return "";
+        Snapshot s = snapshot(c);
+        for (Achievement a : s.achievements) {
+            if (a.key.equals(key) && a.unlocked) return a.title;
+        }
+        return "";
+    }
+
+    /** e.g. “称号：初来报到 · 徽章：第一次摸摸”; empty badge is omitted. */
+    public static String titleLine(Context c) {
+        String line = Lang.t("称号：") + title(c);
+        String badge = selectedBadgeKey(c);
+        if (badge == null || badge.isEmpty()) return line;
+        Snapshot s = snapshot(c);
+        for (Achievement a : s.achievements) {
+            if (a.key.equals(badge)) {
+                return line + Lang.t(" · 徽章：") + Lang.t(a.title);
+            }
+        }
+        return line;
     }
 
     /** All growth titles with their conditions, in priority order. */
@@ -1064,6 +1259,197 @@ public final class Growth {
         if (p == PERSONALITY_FOODIE) return Lang.t(" 小羊又惦记起草了。");
         if (p == PERSONALITY_SLEEPY) return Lang.t(" 小羊打了个小哈欠。");
         return "";
+    }
+
+    // ------------------------------------------------------------------ companion context / inbox / weekly review
+
+    /** Lightweight sum for the scene to refresh its stage assets without rebuilding a snapshot. */
+    public static int totalExp(Context c) {
+        if (c == null) return 0;
+        try (Cursor cur = Db.get(c).getReadableDatabase().rawQuery(
+                "SELECT COALESCE(SUM(exp),0) FROM growth_events", null)) {
+            return cur.moveToFirst() ? cur.getInt(0) : 0;
+        } catch (Exception ignored) {
+            return 0;
+        }
+    }
+
+    /** 今日互动次数与上限的短标签，放在场景下方。 */
+    public static String careStatus(Context c) {
+        CareState state = careState(c);
+        return Lang.t("今日摸摸 ") + state.pet + "/3 · "
+                + Lang.t("喂草 ") + state.feed + "/1";
+    }
+
+    /**
+     * A context-aware companion sentence for the scene. Unlike the rotating bubble this
+     * reacts to a live / paused focus session, today's checklist, weather and streak.
+     */
+    public static String contextLine(Context c, Snapshot s) {
+        if (c == null) return "";
+        if (s == null) s = snapshot(c);
+        try {
+            Db.Session active = Db.get(c).activeSession();
+            if (active != null) {
+                if ("PAUSED".equals(active.status) || "AWAY".equals(active.status)) {
+                    return Lang.t("你先歇一会儿，小羊在草原上等你回来。");
+                }
+                if ("ACTIVE".equals(active.status)) {
+                    return Lang.t("你正在专注，小羊在旁边替你数着时间。");
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        int tasksTotal = s.todayPlanTotal + s.todayCheckinTotal;
+        int tasksDone = s.todayPlanDone + s.todayCheckinDone;
+        if (tasksTotal > 0 && tasksDone >= tasksTotal) {
+            return Lang.t("今天的清单都收好了，小羊想和你一起松口气。");
+        }
+        if (s.streakDays >= 7) {
+            return Lang.t("已经连续成长 ") + s.streakDays + Lang.t(" 天，小羊越来越有精神。");
+        }
+        int weather = weather(c);
+        if (weather == WEATHER_SNOW) {
+            return Lang.t("下雪了，小羊缩成一团，等你忙完来摸摸它。");
+        }
+        if (weather == WEATHER_RAIN) {
+            return Lang.t("下雨了，小羊在檐下等你，慢慢来就好。");
+        }
+        if (period(c) == PERIOD_NIGHT) {
+            return Lang.t("夜深了，小羊把灯留给你，记得早点休息。");
+        }
+        if (s.todayFocusSeconds > 0L) {
+            return Lang.t("今天已经专注了 ") + Util.formatDurationShort(s.todayFocusSeconds)
+                    + Lang.t("，小羊在替你加油。");
+        }
+        return Lang.t("小羊在草原上，等你一起开始今天的小事。");
+    }
+
+    private static JSONArray readInbox(SharedPreferences p) {
+        try {
+            JSONArray a = new JSONArray(p.getString(KEY_INBOX, "[]"));
+            return a;
+        } catch (Exception ignored) {
+            return new JSONArray();
+        }
+    }
+
+    /** Newest first; every persistent letter is kept locally in SharedPreferences only. */
+    public static List<LetterItem> inbox(Context c) {
+        List<LetterItem> out = new ArrayList<>();
+        if (c == null) return out;
+        JSONArray arr = readInbox(c.getSharedPreferences(PREF, Context.MODE_PRIVATE));
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o == null) continue;
+            LetterItem item = new LetterItem();
+            item.id = o.optString("id", "");
+            item.date = o.optString("date", "");
+            item.title = o.optString("title", "小羊来信");
+            item.body = o.optString("body", "");
+            item.kind = o.optString("kind", "");
+            item.unread = o.optBoolean("unread", false);
+            out.add(item);
+        }
+        return out;
+    }
+
+    public static int inboxUnread(Context c) {
+        int n = 0;
+        for (LetterItem item : inbox(c)) if (item.unread) n++;
+        return n;
+    }
+
+    public static void appendInbox(Context c, String id, String title, String body,
+                                   String kind, boolean unread) {
+        if (c == null || body == null || body.trim().isEmpty()) return;
+        SharedPreferences p = c.getSharedPreferences(PREF, Context.MODE_PRIVATE);
+        JSONArray old = readInbox(p);
+        JSONArray out = new JSONArray();
+        try {
+            JSONObject first = new JSONObject();
+            first.put("id", id == null ? "" : id);
+            first.put("date", Util.today());
+            first.put("title", title == null ? "小羊来信" : title);
+            first.put("body", body);
+            first.put("kind", kind == null ? "" : kind);
+            first.put("unread", unread);
+            out.put(first);
+            for (int i = 0; i < old.length(); i++) {
+                JSONObject o = old.optJSONObject(i);
+                if (o == null) continue;
+                if (id != null && id.equals(o.optString("id", ""))) continue;
+                if (out.length() >= INBOX_LIMIT) break;
+                out.put(o);
+            }
+        } catch (Exception ignored) {
+        }
+        p.edit().putString(KEY_INBOX, out.toString()).apply();
+    }
+
+    public static void markInboxRead(Context c) {
+        if (c == null) return;
+        SharedPreferences p = c.getSharedPreferences(PREF, Context.MODE_PRIVATE);
+        JSONArray arr = readInbox(p);
+        boolean changed = false;
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o != null && o.optBoolean("unread", false)) {
+                try {
+                    o.put("unread", false);
+                    changed = true;
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        if (changed) p.edit().putString(KEY_INBOX, arr.toString()).apply();
+    }
+
+    /** One automatic monthly letter per calendar month, derived from real growth events. */
+    public static void ensureMonthlyLetter(Context c) {
+        if (c == null) return;
+        String today = Util.today();
+        if (today.length() < 7) return;
+        String month = today.substring(0, 7);
+        String id = "month:" + month;
+        for (LetterItem item : inbox(c)) if (id.equals(item.id)) return;
+        Period p = period(c, true);
+        StringBuilder body = new StringBuilder();
+        body.append(Lang.t("小羊把这个月收好了：专注 "))
+                .append(Util.formatDurationShort(p.focusSeconds))
+                .append(Lang.t("，完成计划 ")).append(p.planDone)
+                .append(Lang.t(" 项，打卡 ")).append(p.checkinDone)
+                .append(Lang.t(" 次，留下成长记录 ")).append(p.activeDays)
+                .append(Lang.t(" 天。"));
+        if (!p.hasData()) {
+            body.append(Lang.t("这个月还没有一起留下记录，下个月也从一件小事开始吧。"));
+        } else {
+            body.append(Lang.t("下个月也请多关照。"));
+        }
+        appendInbox(c, id, "本月来信", body.toString(), "month", true);
+    }
+
+    /** Short lines for the weekly-review fold; all numbers come from period(c,false). */
+    public static List<String> weekReview(Context c) {
+        List<String> out = new ArrayList<>();
+        if (c == null) return out;
+        Period w = period(c, false);
+        if (!w.hasData()) {
+            out.add(Lang.t("这周还没有成长记录，从一次专注或一项小计划开始吧。"));
+        } else {
+            out.add(Lang.t("本周专注 ") + Util.formatDurationShort(w.focusSeconds)
+                    + Lang.t("，完成计划 ") + w.planDone + Lang.t(" 项，打卡 ")
+                    + w.checkinDone + Lang.t(" 次。"));
+        }
+        out.add(Lang.t("这一周有 ") + w.activeDays + Lang.t(" 天留下成长记录，连续成长 ")
+                + w.streakDays + Lang.t(" 天。"));
+        if (w.focusSeconds > 0L && w.averageSeconds > 0L) {
+            out.add(Lang.t("按已过去的 ") + w.elapsedDays + Lang.t(" 天算，平均每天专注 ")
+                    + Util.formatDurationShort(w.averageSeconds) + Lang.t("。"));
+        } else {
+            out.add(Lang.t("不用赶，先把一件小事做好就很好。"));
+        }
+        return out;
     }
 
     /** Shareable local text export of the growth record. */

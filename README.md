@@ -73,8 +73,8 @@ python3 tools/release_github.py --forget-token   # 需要时清除本机保存�
 
 ## 更新版本
 
-1. 编辑 `version.properties` 的 `VERSION_NAME`（如 `3.1.4`）和 `VERSION_CODE`（必须递增，如 `307`）。
-2. 在 `src/main/assets/changelog_zh.txt` 与 `changelog_en.txt` 顶部各加同名 `v3.1.4` 段。
+1. 编辑 `version.properties` 的 `VERSION_NAME`（如 `3.1.5`）和 `VERSION_CODE`（必须递增，如 `308`）。
+2. 在 `src/main/assets/changelog_zh.txt` 与 `changelog_en.txt` 顶部各加同名 `v3.1.5` 段。
 3. 运行 `./release.sh` 做本地验证，再运行 `./release.sh --publish`。
 
 版本只从 `version.properties` 读取；不需要在 `build.sh` 手改版本，APK 文件名自动为
@@ -87,6 +87,8 @@ python3 tools/release_github.py --forget-token   # 需要时清除本机保存�
   SHA-256 不一致、签名集合不一致，以及下载速度与剩余时间（82 checks）。
 - `tests/release_tool_test.py`：版本唯一来源、更新日志段、DPAPI 令牌与签名口令加密往返
   （不以明文出现、损坏文件被拒绝）。
+- `tests/GrowthTest.java`：等级阈值、阶段外观切换、下一阶段目标、摸摸/喂草每日上限；
+  `tests/growth_asset_check.py`：176 张小羊阶段动作帧的尺寸、镜像与四档完整性。
 - `UI audit`、`Translation audit`、`Design audit`：更新页的新状态文字、文案和布局随工程审计一起运行。
 - 其余现有 Java/Python 测试与审计保持并纳入 `./tests/run-logic-tests.sh`。
 

@@ -1,3 +1,10 @@
+v3.1.5
+- Sheep growth stages arrive: a moss-green collar with a long brass bell at Lv.3, a coral knitted scarf at Lv.5, and a wildflower wreath at Lv.10. Accessories follow idle, walking, eating, sleeping and shaking, with per-frame sway; the tail outline, gaps and highlight were repaired too.
+- The growth page now shows the next appearance goal and XP needed, today's pet/grass counts, and context-aware companionship copy that responds to focus state, today's list, weather and streak.
+- Added the Sheep Mailbox and This Week in review: growth events become letters, each month gets a monthly letter, and unread letters are cleared when you open the mailbox.
+- Unlocked titles and achievement badges can now be worn from the growth page, and appear on My, the growth report and the home-screen widget.
+- Added checks for bundled stage artwork and growth-goal logic, plus English copy mappings.
+
 v3.1.4
 - Visual polish: the home screen now gives the timer number visual priority, with lighter quote typography and more legible secondary text in light and dark themes.
 - Unified radii and spacing for buttons, cards and inputs; actions follow a 48dp minimum touch target, with ripple feedback on home controls and list cards.

@@ -12,7 +12,9 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -25,6 +27,12 @@ public class GrowthActivity extends ShoujieActivity {
     private GrowthSceneView scene;
     private TextView stateView;
     private TextView weatherView;
+    private TextView careView;
+    private TextView nextUnlockView;
+    private TextView badgeView;
+    private TextView inboxView;
+    private TextView inboxSummaryView;
+    private LinearLayout weeklyReviewView;
     private Switch feedbackSwitch;
     private int collectionFilter;
     private final TextView[] foldHeaders = new TextView[3];
@@ -36,7 +44,7 @@ public class GrowthActivity extends ShoujieActivity {
         public void run() {
             if (scene == null) return;
             Growth.Snapshot s = Growth.snapshot(GrowthActivity.this);
-            scene.setBubble(Growth.bubble(GrowthActivity.this, s, true));
+            scene.setBubble(Growth.contextLine(GrowthActivity.this, s));
             bubbleHandler.postDelayed(this, 28000L);
         }
     };
@@ -55,8 +63,16 @@ public class GrowthActivity extends ShoujieActivity {
         if (personality != null) personality.setOnClickListener(v -> showPersonalityDialog());
         TextView growthTitle = (TextView) findViewById(R.id.growth_title);
         if (growthTitle != null) growthTitle.setOnClickListener(v -> showTitlesDialog());
+        badgeView = (TextView) findViewById(R.id.growth_badge);
+        if (badgeView != null) badgeView.setOnClickListener(v -> showBadgeDialog());
         TextView identity = (TextView) findViewById(R.id.growth_personality);
         if (identity != null) identity.setOnClickListener(v -> showTitlesDialog());
+        inboxView = (TextView) findViewById(R.id.growth_inbox_entry);
+        inboxSummaryView = (TextView) findViewById(R.id.growth_inbox_summary);
+        if (inboxView != null) inboxView.setOnClickListener(v -> showInboxDialog());
+        weeklyReviewView = (LinearLayout) findViewById(R.id.growth_weekly_review);
+        careView = (TextView) findViewById(R.id.growth_care_status);
+        nextUnlockView = (TextView) findViewById(R.id.growth_next_unlock);
         TextView more = (TextView) findViewById(R.id.growth_more);
         if (more != null) {
             more.setMinHeight(Util.dp(this, 44));
@@ -69,9 +85,17 @@ public class GrowthActivity extends ShoujieActivity {
         weatherView = (TextView) findViewById(R.id.growth_scene_weather);
         ViewGroup frame = (ViewGroup) findViewById(R.id.growth_scene_frame);
         Ui.roundClip(frame, Util.dp(this, 22));
-        scene.setListener(label -> {
-            if (stateView != null && label != null) stateView.setText(label);
-            updateWeatherLabel();
+        scene.setListener(new GrowthSceneView.Listener() {
+            @Override
+            public void onBehaviorChanged(String label) {
+                if (stateView != null && label != null) stateView.setText(label);
+                updateWeatherLabel();
+            }
+
+            @Override
+            public void onInteracted() {
+                if (careView != null) careView.setText(Growth.careStatus(GrowthActivity.this));
+            }
         });
     }
 
@@ -150,16 +174,121 @@ public class GrowthActivity extends ShoujieActivity {
     }
 
     private void showTitlesDialog() {
-        java.util.List<Growth.Title> titles = Growth.titles(this);
-        CharSequence[] items = new CharSequence[titles.size()];
-        for (int i = 0; i < titles.size(); i++) {
-            Growth.Title t = titles.get(i);
-            items[i] = Lang.t(t.name) + " · " + Lang.t(t.unlocked ? "已获得" : "未获得")
-                    + "\n" + Lang.t(t.condition);
+        final java.util.List<Growth.Title> all = Growth.titles(this);
+        final java.util.List<Growth.Title> unlocked = new java.util.ArrayList<>();
+        for (Growth.Title t : all) if (t.unlocked) unlocked.add(t);
+        CharSequence[] items = new CharSequence[unlocked.size() + 1];
+        items[0] = Lang.t("自动称号：") + Growth.automaticTitle(this);
+        String worn = Growth.selectedTitleName(this);
+        int checked = 0;
+        for (int i = 0; i < unlocked.size(); i++) {
+            Growth.Title t = unlocked.get(i);
+            items[i + 1] = Lang.t("佩戴：") + Lang.t(t.name);
+            if (t.name.equals(worn)) checked = i + 1;
         }
         new AppDialog.Builder(this)
-                .setTitle(Lang.t("成长称号"))
-                .setItems(items, null)
+                .setTitle(Lang.t("选择佩戴称号"))
+                .setSingleChoiceItems(items, checked, (dialog, which) -> {
+                    Growth.setSelectedTitle(this, which == 0 ? "" : unlocked.get(which - 1).name);
+                    populate();
+                    dialog.dismiss();
+                })
+                .setNegativeButton(Lang.t("取消"), null)
+                .show();
+    }
+
+    private void showBadgeDialog() {
+        Growth.Snapshot s = Growth.snapshot(this);
+        final java.util.List<Growth.Achievement> unlocked = new java.util.ArrayList<>();
+        for (Growth.Achievement a : s.achievements) if (a.unlocked) unlocked.add(a);
+        if (unlocked.isEmpty()) {
+            toast(Lang.t("还没有可佩戴的徽章，先完成一项成就吧。"));
+            return;
+        }
+        CharSequence[] items = new CharSequence[unlocked.size() + 1];
+        items[0] = Lang.t("不佩戴徽章");
+        String selected = Growth.selectedBadgeKey(this);
+        int checked = 0;
+        for (int i = 0; i < unlocked.size(); i++) {
+            Growth.Achievement a = unlocked.get(i);
+            items[i + 1] = Lang.t(a.title) + (a.rarity == null ? "" : " · " + Lang.t(a.rarity));
+            if (a.key.equals(selected)) checked = i + 1;
+        }
+        new AppDialog.Builder(this)
+                .setTitle(Lang.t("选择成就徽章"))
+                .setMessage(Lang.t("已获得的徽章可以选一枚佩戴在称号旁。"))
+                .setSingleChoiceItems(items, checked, (dialog, which) -> {
+                    Growth.setSelectedBadge(this, which == 0 ? "" : unlocked.get(which - 1).key);
+                    populate();
+                    dialog.dismiss();
+                })
+                .setNegativeButton(Lang.t("取消"), null)
+                .show();
+    }
+
+    private void showInboxDialog() {
+        Growth.ensureMonthlyLetter(this);
+        final java.util.List<Growth.LetterItem> letters = Growth.inbox(this);
+        int unread = Growth.inboxUnread(this);
+        Growth.markInboxRead(this);
+        refreshInboxSummary();
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = Util.dp(this, 4);
+        box.setPadding(pad, 0, pad, pad);
+        if (letters.isEmpty()) {
+            TextView empty = new TextView(this);
+            empty.setText(Lang.t("信箱里还没有来信。完成一次专注、计划或打卡，小羊就会写给你。"));
+            empty.setTextSize(13f);
+            empty.setTextColor(getColor(R.color.muted));
+            empty.setPadding(0, Util.dp(this, 6), 0, Util.dp(this, 6));
+            box.addView(empty);
+        } else {
+            for (int i = 0; i < letters.size(); i++) {
+                Growth.LetterItem item = letters.get(i);
+                LinearLayout row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.VERTICAL);
+                row.setPadding(0, Util.dp(this, 7), 0, Util.dp(this, 7));
+
+                TextView title = new TextView(this);
+                title.setText(Util.dateLabel(item.date) + " · " + Lang.t(item.title));
+                title.setTextSize(13f);
+                title.setTextColor(getColor(R.color.accent_dark));
+                title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+                row.addView(title);
+
+                TextView body = new TextView(this);
+                body.setText(item.body == null ? "" : item.body);
+                body.setTextSize(13f);
+                body.setTextColor(getColor(R.color.ink));
+                body.setLineSpacing(Util.dp(this, 2), 1f);
+                body.setPadding(0, Util.dp(this, 3), 0, 0);
+                row.addView(body);
+                box.addView(row);
+
+                if (i < letters.size() - 1) {
+                    View line = new View(this);
+                    line.setBackgroundColor(getColor(R.color.line));
+                    box.addView(line, new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Util.dp(this, 1) / 2)));
+                }
+            }
+        }
+        ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.addView(box);
+        FrameLayout viewport = new FrameLayout(this);
+        int estimated = Math.min(Math.max(1, letters.size()) * Util.dp(this, 88) + Util.dp(this, 16),
+                Util.dp(this, 360));
+        viewport.addView(scroll, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, estimated));
+        new AppDialog.Builder(this)
+                .setTitle(Lang.t("小羊信箱"))
+                .setMessage(unread > 0
+                        ? Lang.t("有 ") + unread + Lang.t(" 封未读来信，已经为你展开。")
+                        : Lang.t("小羊把想说的话都收在这里。"))
+                .setView(viewport)
                 .setNegativeButton(Lang.t("关闭"), null)
                 .show();
     }
@@ -419,7 +548,42 @@ public class GrowthActivity extends ShoujieActivity {
                 + " · " + Growth.weatherLabel(Growth.weather(this)));
     }
 
+    private void refreshInboxSummary() {
+        if (inboxView == null) return;
+        int unread = Growth.inboxUnread(this);
+        inboxView.setText(unread > 0
+                ? Lang.t("小羊信箱 · ") + unread + Lang.t(" 封未读")
+                : Lang.t("小羊信箱"));
+        if (inboxSummaryView == null) return;
+        java.util.List<Growth.LetterItem> letters = Growth.inbox(this);
+        if (letters.isEmpty()) {
+            inboxSummaryView.setText(Lang.t("小羊把想说的话收在这里。"));
+            return;
+        }
+        Growth.LetterItem latest = letters.get(0);
+        String body = latest.body == null ? "" : latest.body.replace('\n', ' ');
+        if (body.length() > 52) body = body.substring(0, 52) + "…";
+        inboxSummaryView.setText(
+                (latest.date == null || latest.date.isEmpty() ? "" : latest.date + " · ")
+                        + Lang.t(latest.title) + "\n" + body);
+    }
+
+    private void renderWeeklyReview() {
+        if (weeklyReviewView == null) return;
+        weeklyReviewView.removeAllViews();
+        for (String line : Growth.weekReview(this)) {
+            TextView row = new TextView(this);
+            row.setText("● " + line);
+            row.setTextSize(13f);
+            row.setTextColor(getColor(R.color.ink));
+            row.setLineSpacing(Util.dp(this, 2), 1f);
+            row.setPadding(0, Util.dp(this, 3), 0, Util.dp(this, 3));
+            weeklyReviewView.addView(row);
+        }
+    }
+
     private void populate() {
+        Growth.ensureMonthlyLetter(this);
         Growth.Snapshot s = Growth.snapshot(this);
         int period = Growth.period(this);
         int weather = Growth.weather(this);
@@ -431,7 +595,16 @@ public class GrowthActivity extends ShoujieActivity {
         if (personalityView != null) personalityView.setText(
                 Growth.personalityLabel(Growth.personality(this)) + " · " + Growth.title(this));
         TextView titleView = (TextView) findViewById(R.id.growth_title);
-        if (titleView != null) titleView.setText(Lang.t("称号：") + Growth.title(this));
+        if (titleView != null) titleView.setText(
+                Lang.t("称号：") + Growth.title(this) + Lang.t(" · 点击更换"));
+        if (badgeView != null) {
+            String rawBadge = Growth.selectedBadgeTitle(this);
+            badgeView.setText(rawBadge.isEmpty()
+                    ? Lang.t("成就徽章：未佩戴 · 点击选择")
+                    : Lang.t("成就徽章：") + Lang.t(rawBadge) + Lang.t(" · 点击更换"));
+        }
+        if (nextUnlockView != null) nextUnlockView.setText(Growth.nextUnlockText(s.totalExp));
+        if (careView != null) careView.setText(Growth.careStatus(this));
 
         TextView pill = (TextView) findViewById(R.id.growth_detail_level_pill);
         if (pill != null) pill.setText("Lv." + s.level);
@@ -468,10 +641,12 @@ public class GrowthActivity extends ShoujieActivity {
         TextView statCheckins = (TextView) findViewById(R.id.growth_stat_checkins);
         if (statCheckins != null) statCheckins.setText(String.valueOf(s.checkinDone));
 
-        if (scene != null) scene.setBubble(Growth.bubble(this, s, true));
+        if (scene != null) scene.setBubble(Growth.contextLine(this, s));
         updateWeatherLabel();
 
         renderAchievements(s);
+        refreshInboxSummary();
+        renderWeeklyReview();
 
         LinearLayout milestones = (LinearLayout) findViewById(R.id.growth_milestones);
         if (milestones != null) {

@@ -433,7 +433,7 @@ public class MainActivity extends ShoujieActivity {
             tasksBar.setProgress(tasksTotal <= 0 ? 0f : (float) tasksDone / tasksTotal);
         }
         GrowthBubbleView bubble = (GrowthBubbleView) meView.findViewById(R.id.growth_bubble);
-        if (bubble != null) bubble.setText(Growth.bubble(this, s, false));
+        if (bubble != null) bubble.setText(Growth.contextLine(this, s));
         TextView expText = (TextView) meView.findViewById(R.id.growth_exp_text);
         if (expText != null) expText.setText(s.totalExp + " / " + s.nextLevelExp);
         GrowthBarView expBar = (GrowthBarView) meView.findViewById(R.id.growth_exp_bar);

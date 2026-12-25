@@ -30,6 +30,8 @@ import java.util.Random;
 public class GrowthSceneView extends View {
     public interface Listener {
         void onBehaviorChanged(String label);
+        /** Called after a tap / long-press changed persistent care state. */
+        default void onInteracted() { }
     }
 
     private static final String[] ACTIONS = {"idle", "eat", "sleep", "walk", "shake", "hop", "look"};
@@ -65,6 +67,7 @@ public class GrowthSceneView extends View {
     private int period = -1;
     private int weather = -1;
     private int season = -1;
+    private int sheepStage = 0;
     private Bitmap base;
     private Bitmap[] cloudFrames;
     private Bitmap[] rainFrames;
@@ -161,6 +164,7 @@ public class GrowthSceneView extends View {
         Context c = getContext();
         if (c == null) return;
         setBubble(Growth.interact(c, kind));
+        if (listener != null) listener.onInteracted();
         GrowthFeedback.haptic(this, "feed".equals(kind));
         GrowthFeedback.sound(c);
         long now = SystemClock.uptimeMillis();
@@ -323,10 +327,15 @@ public class GrowthSceneView extends View {
         int p = Growth.period(c);
         int w = Growth.weather(c);
         int se = Growth.season(c);
-        if (base != null && p == period && w == weather && se == season) return false;
+        int stage = Growth.stageForLevel(Growth.levelForExp(Growth.totalExp(c)));
+        if (base != null && p == period && w == weather && se == season
+                && stage == sheepStage) return false;
+        boolean stageChanged = stage != sheepStage;
         period = p;
         weather = w;
         season = se;
+        sheepStage = stage;
+        if (stageChanged) actionCache.clear();
         base = loadBitmap("growth/scene/" + Growth.periodKey(p) + "_" + Growth.weatherKey(w) + ".png");
         cloudFrames = null;
         rainFrames = null;
@@ -472,14 +481,16 @@ public class GrowthSceneView extends View {
         if ("hop".equals(action) || "look".equals(action)) {
             return actionFrames("idle", dir);
         }
-        String key = action + (dir == 1 ? ":right" : ":left");
+        int stage = sheepStage <= 0 ? 1 : sheepStage;
+        String key = stage + ":" + action + (dir == 1 ? ":right" : ":left");
         Bitmap[] frames = actionCache.get(key);
         if (frames != null) return frames;
         int count = FRAME_COUNTS[actionIndex(action)];
         String dirName = dir == 1 ? "right" : "left";
         frames = new Bitmap[count];
         for (int i = 0; i < count; i++) {
-            frames[i] = loadBitmap(String.format("growth/actions/%s/%s/%02d.png", action, dirName, i));
+            frames[i] = loadBitmap(String.format("growth/stages/level_%02d/%s/%s/%02d.png",
+                    stage, action, dirName, i));
         }
         actionCache.put(key, frames);
         return frames;
