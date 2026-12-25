@@ -49,7 +49,7 @@
                 android:layout_height="wrap_content"
                 android:contentDescription="上月"
                 android:drawableStart="@drawable/ic_back_arrow"
-                android:drawableTint="@color/accent_dark"
+                android:drawableTint="@color/accent"
                 android:gravity="center"
                 android:text="" />
 
@@ -70,7 +70,7 @@
                 android:layout_height="wrap_content"
                 android:contentDescription="下月"
                 android:drawableStart="@drawable/ic_chevron_right"
-                android:drawableTint="@color/accent_dark"
+                android:drawableTint="@color/accent"
                 android:gravity="center"
                 android:text="" />
 
@@ -173,7 +173,7 @@
             android:layout_marginTop="6dp"
             android:background="@drawable/bg_card"
             android:padding="18dp"
-            android:text="这一天还没有计划、打卡或未来倒计时。"
+            android:text="这一天还没有安排。&#10;点上方按钮，添加计划、打卡或未来倒计时。"
             android:textColor="@color/muted"
             android:textSize="14sp" />
     </LinearLayout>

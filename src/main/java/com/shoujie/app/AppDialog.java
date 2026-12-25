@@ -113,7 +113,7 @@ public final class AppDialog extends Dialog {
         tv.setBackground(Ui.roundRect(fieldFill(p), dp(c, 14), fieldBorder(p), dp(c, 1)));
         tv.setCompoundDrawablesWithIntrinsicBounds(0, 0, R.drawable.ic_chevron_down, 0);
         tv.setCompoundDrawablePadding(dp(c, 6));
-        tv.setCompoundDrawableTintList(ColorStateList.valueOf(p.muted));
+        tv.setCompoundDrawableTintList(ColorStateList.valueOf(p.accentText));
         tv.setMaxLines(1);
         tv.setEllipsize(mTextEllipsize());
         tv.setClickable(true);

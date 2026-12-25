@@ -96,8 +96,20 @@ fi
 
 echo "[4/8] compile java"
 find src/main/java build/gen -name '*.java' > build/sources.txt
+# Windows javac needs native paths and ';' separators. Convert each entry
+# separately: cygpath -p mangles a colon-separated list on this setup.
+JAVAC_CLASSPATH=""
+for jar in "$PLATFORM_JAR" "$SHIZUKU_API_JAR" "$SHIZUKU_PROVIDER_JAR" "$SHIZUKU_AIDL_JAR" "$SHIZUKU_SHARED_JAR"; do
+  if command -v cygpath >/dev/null 2>&1; then
+    jar="$(cygpath -w "$jar")"
+    CP_SEP=";"
+  else
+    CP_SEP=":"
+  fi
+  JAVAC_CLASSPATH="${JAVAC_CLASSPATH:+$JAVAC_CLASSPATH$CP_SEP}$jar"
+done
 javac --release 8 -encoding UTF-8 \
-  -classpath "$PLATFORM_JAR:$SHIZUKU_API_JAR:$SHIZUKU_PROVIDER_JAR:$SHIZUKU_AIDL_JAR:$SHIZUKU_SHARED_JAR" \
+  -classpath "$JAVAC_CLASSPATH" \
   -d build/classes \
   @build/sources.txt
 

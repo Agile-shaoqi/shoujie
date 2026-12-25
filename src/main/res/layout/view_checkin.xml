@@ -75,7 +75,7 @@
             android:background="@drawable/bg_card"
             android:lineSpacingExtra="4dp"
             android:padding="18dp"
-            android:text="今天还没有打卡项。&#10;点右上角“+ 新建”添加一个。"
+            android:text="今天还没有打卡项。&#10;点右上角“+ 新建”，添加第一项。"
             android:textColor="@color/muted"
             android:textSize="13sp" />
 

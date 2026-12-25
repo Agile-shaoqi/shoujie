@@ -80,6 +80,63 @@ def main():
         assert 'android:strokeWidth="1.7"' not in xml and 'android:strokeWidth="2"' not in xml, name
     checks.append("line icons use the normalized 1.8 stroke")
 
+    # Motion pass: pages and dialogs fade in place; expandable rows only animate
+    # their own height, and rapid reversals continue from the current height.
+    for name in ("activity_elegant_in", "activity_elegant_out", "dialog_enter", "dialog_exit",
+                 "dialog_elegant_in", "dialog_elegant_out"):
+        xml = (RES / "anim" / (name + ".xml")).read_text(encoding="utf-8")
+        root = ET.fromstring(xml)
+        assert root.tag.endswith("alpha"), name + " must be a pure alpha animation"
+        assert "<scale" not in xml and "<set" not in xml and "overshoot" not in xml, name
+    assert "ActivityAnimationStandard" in st
+    assert "R.style.ActivityAnimationStandard" in text(
+        "src/main/java/com/shoujie/app/ShoujieActivity.java")
+    assert "new AutoTransition" not in main_java and "beginDelayedTransition" not in main_java
+    assert "OvershootInterpolator" not in main_java
+    assert "usesPressScale" in ui and "viewArea * 8L < screenArea" in ui
+    assert "OvershootInterpolator" not in ui
+    assert "FoldAnim.setExpanded(legacySettings, expand, animate" in main_java
+    assert "calendarFoldAnim" in main_java and "cancelCalendarFoldAnim" in main_java
+    growth_java = text("src/main/java/com/shoujie/app/GrowthActivity.java")
+    assert "FoldAnim.setExpanded(body, expand, true" in growth_java
+    assert "foldAnims" not in growth_java and "startFoldAnim" not in growth_java
+    fold_java = text("src/main/java/com/shoujie/app/FoldAnim.java")
+    assert "running.cancel()" in fold_java and "ACTIVE.remove(view)" in fold_java
+    checks.append("page/dialog motion is in-place fade and fold panels use reversible height easing")
+
+    # Small controls and the calendar's month arrows share the accent colour;
+    # muted text stays for secondary copy only.
+    assert 'android:strokeColor="@color/accent"' in text("src/main/res/drawable/ic_back_arrow.xml")
+    calendar_root = ET.parse(RES / "layout/view_calendar.xml").getroot()
+    cal_ids = {el.attrib.get(NS + "id"): el for el in calendar_root.iter()}
+    for name in ("@+id/cal_prev", "@+id/cal_next"):
+        assert cal_ids[name].attrib.get(NS + "drawableTint") == "@color/accent", name
+    assert "ColorStateList.valueOf(p.accentText)" in text("src/main/java/com/shoujie/app/AppDialog.java")
+    checks.append("calendar arrows and dialog chevrons use the accent colour family")
+
+    copy_cases = {
+        "view_checkin.xml": ("添加第一项", "点右上角“+ 新建”添加一个。"),
+        "view_plan.xml": ("把重复周期设为", "新建时可以选“每天”或“工作日”。"),
+        "view_calendar.xml": ("点上方按钮，添加计划、打卡或未来倒计时", "这一天还没有计划、打卡或未来倒计时。"),
+        "view_me.xml": ('android:text="展开全部设置"', "展开全部设置（外观、权限、专注、数据、关于）"),
+        "activity_growth.xml": ("摸摸它 · 长按小羊，喂它吃草", "点小羊：摸摸它"),
+        "activity_add_checkin.xml": ("会直接进入添加证明", "保存后如果就是今天"),
+    }
+    for name, (new, old) in copy_cases.items():
+        xml = (RES / "layout" / name).read_text(encoding="utf-8")
+        assert new in xml, name + " is missing the plain-language copy"
+        assert old not in xml, name + " still has the stiff copy"
+    focus_java = text("src/main/java/com/shoujie/app/FocusPresetActivity.java")
+    assert "常用配置就会留在这里" in focus_java and "就能把常用配置保存下来" not in focus_java
+    assert "轻点展开整月" in main_java
+    lang = text("src/main/java/com/shoujie/app/Lang.java")
+    for english in ("No check-ins yet today.", "No repeating plans yet.", "Nothing scheduled for this day yet.",
+                    "Show all settings", "Tap the little sheep to pet it", "No saved presets yet.",
+                    "saving opens the proof screen right away", "Tap to expand the month"):
+        assert english in lang, "missing English copy: " + english
+    assert "轻点展开整月" in lang and "收起全部设置" in lang
+    checks.append("empty-state and helper copy is plain-language and mapped to English")
+
     for line in checks:
         print("  PASS " + line)
     print("Visual polish audit passed")

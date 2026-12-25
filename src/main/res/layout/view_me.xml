@@ -312,7 +312,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:padding="8dp"
-                android:text="展开全部设置（外观、权限、专注、数据、关于）"
+            android:text="展开全部设置"
                 android:textColor="@color/accent"
                 android:textSize="13sp" />
         </LinearLayout>

@@ -181,7 +181,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:lineSpacingExtra="3dp"
-                android:text="保存后如果就是今天，会直接进入添加证明的页面；也可以先返回，之后在“打卡”页点击“打卡”。"
+                android:text="保存后，如果打卡日期是今天，会直接进入添加证明；也可以先返回，之后在“打卡”页完成打卡。"
                 android:textColor="@color/muted"
                 android:textSize="13sp" />
         </LinearLayout>

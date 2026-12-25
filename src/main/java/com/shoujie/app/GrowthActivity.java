@@ -1,6 +1,5 @@
 package com.shoujie.app;
 
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -12,7 +11,6 @@ import android.text.InputFilter;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Switch;
@@ -32,7 +30,6 @@ public class GrowthActivity extends ShoujieActivity {
     private final TextView[] foldHeaders = new TextView[3];
     private final View[] foldBodies = new View[3];
     private final boolean[] foldOpen = {false, false, false};
-    private final ValueAnimator[] foldAnims = new ValueAnimator[3];
     private final Handler bubbleHandler = new Handler(Looper.getMainLooper());
     private final Runnable bubbleTicker = new Runnable() {
         @Override
@@ -93,6 +90,15 @@ public class GrowthActivity extends ShoujieActivity {
         bubbleHandler.removeCallbacks(bubbleTicker);
         if (scene != null) scene.setActive(false);
         super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        bubbleHandler.removeCallbacks(bubbleTicker);
+        for (View body : foldBodies) {
+            if (body != null) FoldAnim.cancel(body);
+        }
+        super.onDestroy();
     }
 
     private void showRenameDialog() {
@@ -316,94 +322,12 @@ public class GrowthActivity extends ShoujieActivity {
     private void toggleFold(int index) {
         View body = foldBodies[index];
         if (body == null) return;
-        ValueAnimator old = foldAnims[index];
-        if (old != null) {
-            foldAnims[index] = null;
-            old.cancel();
-        }
-        final boolean expand = !foldOpen[index];
+        boolean expand = !foldOpen[index];
         foldOpen[index] = expand;
         updateFoldHeaders();
-        int level = Anim.level(this);
-        if (level == Anim.OFF) {
-            body.setVisibility(expand ? View.VISIBLE : View.GONE);
-            body.setAlpha(1f);
-            ViewGroup.LayoutParams lpw = body.getLayoutParams();
-            lpw.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-            body.requestLayout();
-            return;
-        }
-        if (expand) {
-            body.setVisibility(View.VISIBLE);
-            int target = measureFoldHeight(body);
-            if (target <= 0) {
-                ViewGroup.LayoutParams lpw = body.getLayoutParams();
-                lpw.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-                body.setAlpha(1f);
-                body.requestLayout();
-                return;
-            }
-            ViewGroup.LayoutParams lpw = body.getLayoutParams();
-            lpw.height = 0;
-            body.setAlpha(0f);
-            body.requestLayout();
-            startFoldAnim(index, body, 0, target, true);
-        } else {
-            int start = body.getHeight();
-            if (start <= 0) start = measureFoldHeight(body);
-            if (start <= 0) {
-                body.setVisibility(View.GONE);
-                return;
-            }
-            startFoldAnim(index, body, start, 0, false);
-        }
+        // The body eases from its current height; the page is never translated.
+        FoldAnim.setExpanded(body, expand, true, Anim.duration(this, 240));
     }
-
-    private int measureFoldHeight(View body) {
-        int width = body.getWidth();
-        if (width <= 0 && body.getParent() instanceof View) {
-            View parent = (View) body.getParent();
-            width = parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight();
-        }
-        if (width <= 0) return 0;
-        int ws = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY);
-        int hs = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
-        body.measure(ws, hs);
-        return body.getMeasuredHeight();
-    }
-
-    private void startFoldAnim(int index, final View body, int from, int to, final boolean expand) {
-        ValueAnimator anim = ValueAnimator.ofInt(from, to);
-        anim.setDuration(Anim.duration(this, 240));
-        anim.setInterpolator(new DecelerateInterpolator(1.6f));
-        final ValueAnimator[] holder = new ValueAnimator[1];
-        holder[0] = anim;
-        foldAnims[index] = anim;
-        anim.addUpdateListener(animation -> {
-            int h = Math.max(0, (int) animation.getAnimatedValue());
-            ViewGroup.LayoutParams lp = body.getLayoutParams();
-            lp.height = h;
-            float alpha = expand ? (to <= 0 ? 1f : h / (float) to)
-                    : (from <= 0 ? 1f : h / (float) from);
-            body.setAlpha(Math.max(0f, Math.min(1f, alpha)));
-            body.requestLayout();
-        });
-        anim.addListener(new android.animation.AnimatorListenerAdapter() {
-            private boolean cancelled;
-            @Override public void onAnimationCancel(android.animation.Animator animation) { cancelled = true; }
-            @Override public void onAnimationEnd(android.animation.Animator animation) {
-                if (cancelled || foldAnims[index] != holder[0]) return;
-                foldAnims[index] = null;
-                ViewGroup.LayoutParams lp = body.getLayoutParams();
-                lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-                body.setAlpha(1f);
-                if (!expand) body.setVisibility(View.GONE);
-                body.requestLayout();
-            }
-        });
-        anim.start();
-    }
-
 
     private void renderAchievements(Growth.Snapshot s) {
         LinearLayout achievements = (LinearLayout) findViewById(R.id.growth_achievements);

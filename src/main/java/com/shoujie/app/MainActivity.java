@@ -32,7 +32,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.animation.DecelerateInterpolator;
-import android.view.animation.OvershootInterpolator;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -75,7 +74,7 @@ public class MainActivity extends ShoujieActivity {
     private View reviewView;
     private View meView;
     private boolean meLegacyExpanded;
-    private ValueAnimator legacySettingsAnim;
+    private ValueAnimator calendarFoldAnim;
     private Runnable growthRewardHide;
     private int currentTab = 0;
     private View homeView;
@@ -534,127 +533,22 @@ public class MainActivity extends ShoujieActivity {
         }
     }
 
-    /** Expand/collapse the legacy settings stack by animating its height, not by swapping visibility. */
-
-    /** Expand/collapse the legacy settings stack by animating its height, not by swapping visibility. */
+    /** Expand/collapse the settings stack in place, without pushing the page around. */
     private void applyLegacySettingsExpanded(boolean animate) {
         if (meView == null) return;
         View legacySettings = meView.findViewById(R.id.me_legacy_settings);
         TextView legacyToggle = meView.findViewById(R.id.btn_me_settings_toggle);
         if (legacySettings == null || legacyToggle == null) return;
 
-        cancelLegacySettingsAnim();
-        final boolean expand = meLegacyExpanded;
+        boolean expand = meLegacyExpanded;
         legacyToggle.setText(expand
                 ? Lang.t("收起全部设置")
-                : Lang.t("展开全部设置（外观、权限、专注、数据、关于）"));
+                : Lang.t("展开全部设置"));
         legacyToggle.setCompoundDrawablesWithIntrinsicBounds(0, 0,
                 expand ? R.drawable.ic_chevron_down : R.drawable.ic_chevron_right, 0);
         legacyToggle.setCompoundDrawableTintList(
                 ColorStateList.valueOf(getColor(R.color.accent)));
-        final int level = Anim.level(this);
-
-        if (!animate || level == Anim.OFF) {
-            ViewGroup.LayoutParams lp = legacySettings.getLayoutParams();
-            lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-            legacySettings.setAlpha(1f);
-            legacySettings.setVisibility(expand ? View.VISIBLE : View.GONE);
-            legacySettings.requestLayout();
-            return;
-        }
-
-        if (expand) {
-            boolean wasVisible = legacySettings.getVisibility() == View.VISIBLE;
-            legacySettings.setVisibility(View.VISIBLE);
-            int target = measureLegacySettingsHeight(legacySettings);
-            if (target <= 0) {
-                ViewGroup.LayoutParams lp = legacySettings.getLayoutParams();
-                lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-                legacySettings.setAlpha(1f);
-                legacySettings.requestLayout();
-                return;
-            }
-            int start = wasVisible ? legacySettings.getHeight() : 0;
-            if (start <= 0 || start > target) start = 0;
-            ViewGroup.LayoutParams lp = legacySettings.getLayoutParams();
-            lp.height = start;
-            legacySettings.setAlpha(start / (float) target);
-            legacySettings.requestLayout();
-            startLegacySettingsAnim(legacySettings, start, target, true);
-        } else {
-            if (legacySettings.getVisibility() != View.VISIBLE) {
-                ViewGroup.LayoutParams lp = legacySettings.getLayoutParams();
-                lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-                legacySettings.setAlpha(1f);
-                legacySettings.setVisibility(View.GONE);
-                legacySettings.requestLayout();
-                return;
-            }
-            int start = legacySettings.getHeight();
-            if (start <= 0) start = measureLegacySettingsHeight(legacySettings);
-            if (start <= 0) {
-                ViewGroup.LayoutParams lp = legacySettings.getLayoutParams();
-                lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-                legacySettings.setAlpha(1f);
-                legacySettings.setVisibility(View.GONE);
-                legacySettings.requestLayout();
-                return;
-            }
-            startLegacySettingsAnim(legacySettings, start, 0, false);
-        }
-    }
-
-    private int measureLegacySettingsHeight(View legacySettings) {
-        int width = legacySettings.getWidth();
-        if (width <= 0 && legacySettings.getParent() instanceof View) {
-            View parent = (View) legacySettings.getParent();
-            width = parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight();
-        }
-        if (width <= 0) return 0;
-        int widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY);
-        int heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
-        legacySettings.measure(widthSpec, heightSpec);
-        return legacySettings.getMeasuredHeight();
-    }
-
-    private void startLegacySettingsAnim(final View legacySettings, int from, int to, final boolean expand) {
-        ValueAnimator anim = ValueAnimator.ofInt(from, to);
-        anim.setDuration(Anim.duration(this, 240));
-        anim.setInterpolator(new DecelerateInterpolator(1.6f));
-        final ValueAnimator[] holder = new ValueAnimator[1];
-        holder[0] = anim;
-        legacySettingsAnim = anim;
-        anim.addUpdateListener(animation -> {
-            int h = Math.max(0, (int) animation.getAnimatedValue());
-            ViewGroup.LayoutParams lp = legacySettings.getLayoutParams();
-            lp.height = h;
-            float alpha = expand ? (to <= 0 ? 1f : h / (float) to)
-                    : (from <= 0 ? 1f : h / (float) from);
-            legacySettings.setAlpha(Math.max(0f, Math.min(1f, alpha)));
-            legacySettings.requestLayout();
-        });
-        anim.addListener(new AnimatorListenerAdapter() {
-            private boolean cancelled;
-            @Override public void onAnimationCancel(Animator animation) { cancelled = true; }
-            @Override public void onAnimationEnd(Animator animation) {
-                if (cancelled || legacySettingsAnim != holder[0]) return;
-                legacySettingsAnim = null;
-                ViewGroup.LayoutParams lp = legacySettings.getLayoutParams();
-                lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-                legacySettings.setAlpha(1f);
-                if (!expand) legacySettings.setVisibility(View.GONE);
-                legacySettings.requestLayout();
-            }
-        });
-        anim.start();
-    }
-
-    private void cancelLegacySettingsAnim() {
-        if (legacySettingsAnim != null) {
-            ValueAnimator anim = legacySettingsAnim;
-            legacySettingsAnim = null;
-            anim.cancel();
-        }
+        FoldAnim.setExpanded(legacySettings, expand, animate, Anim.duration(this, 240));
     }
 
     private int withAlpha(int color, float alpha) {
@@ -982,6 +876,13 @@ public class MainActivity extends ShoujieActivity {
     @Override
     protected void onDestroy() {
         ShizukuAutoRestore.setCallback(null);
+        cancelCalendarFoldAnim();
+        if (calendarGrid != null) calendarGrid.animate().cancel();
+        for (View row : calendarWeekRows) FoldAnim.cancel(row);
+        if (calendarWeekFooter != null) FoldAnim.cancel(calendarWeekFooter);
+        if (meView != null) {
+            FoldAnim.cancel(meView.findViewById(R.id.me_legacy_settings));
+        }
         if (returnRevealFrame != null) {
             returnRevealFrame.setOnRevealFinished(null);
             returnRevealFrame.cancelReveal();
@@ -1051,44 +952,18 @@ public class MainActivity extends ShoujieActivity {
                 v.animate().alpha(1f)
                         .setDuration(Anim.duration(this, 230)).start();
             }
-        } else if (animLevel == Anim.SMOOTH) {
+        } else {
+            // Cross-fade both pages in place. The outgoing page stays put until it
+            // has faded out, so switching tabs never slides or zooms the whole screen.
+            v.setAlpha(0f);
+            v.setTranslationY(0f);
+            v.setScaleX(1f);
+            v.setScaleY(1f);
             content.addView(v);
             final View oldPage = old;
             oldPage.animate().alpha(0f)
                     .setDuration(Anim.duration(this, 180)).start();
             v.animate().alpha(1f)
-                    .setDuration(Anim.duration(this, 230)).start();
-            oldPage.postDelayed(() -> {
-                if (oldPage.getParent() == content) content.removeView(oldPage);
-            }, Anim.duration(this, 230) + 10L);
-        } else if (animLevel == Anim.ELEGANT) {
-            v.setAlpha(0f);
-            v.setTranslationY(dp(16));
-            v.setScaleX(0.97f);
-            v.setScaleY(0.97f);
-            content.addView(v);
-            final View oldPage = old;
-            oldPage.animate().alpha(0f).translationY(-dp(10))
-                    .setDuration(Anim.duration(this, 180)).start();
-            v.animate().alpha(1f)
-                    .translationY(0f)
-                    .scaleX(1f)
-                    .scaleY(1f)
-                    .setInterpolator(new OvershootInterpolator(0.6f))
-                    .setDuration(Anim.duration(this, 230)).start();
-            oldPage.postDelayed(() -> {
-                if (oldPage.getParent() == content) content.removeView(oldPage);
-            }, Anim.duration(this, 230) + 10L);
-        } else {
-            // Cross-fade the outgoing page while the new one rises in. Keeping both
-            // views in the FrameLayout briefly removes the one-frame page swap.
-            v.setAlpha(0f);
-            v.setTranslationY(dp(10));
-            content.addView(v);
-            final View oldPage = old;
-            oldPage.animate().alpha(0f).translationY(-dp(6))
-                    .setDuration(Anim.duration(this, 180)).start();
-            v.animate().alpha(1f).translationY(0f)
                     .setDuration(Anim.duration(this, 230)).start();
             oldPage.postDelayed(() -> {
                 if (oldPage.getParent() == content) content.removeView(oldPage);
@@ -2740,18 +2615,13 @@ public class MainActivity extends ShoujieActivity {
             v.setTranslationY(0f);
             v.animate().alpha(1f)
                     .setDuration(Anim.duration(this, 210)).start();
-        } else if (homeAnim == Anim.ELEGANT) {
-            v.setAlpha(0f);
-            v.setTranslationY(dp(13));
-            v.setScaleX(0.98f);
-            v.setScaleY(0.98f);
-            v.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
-                    .setInterpolator(new OvershootInterpolator(0.55f))
-                    .setDuration(Anim.duration(this, 210)).start();
         } else {
             v.setAlpha(0f);
-            v.setTranslationY(dp(7));
+            v.setTranslationY(dp(homeAnim == Anim.ELEGANT ? 10 : 7));
+            v.setScaleX(1f);
+            v.setScaleY(1f);
             v.animate().alpha(1f).translationY(0f)
+                    .setInterpolator(new DecelerateInterpolator(1.6f))
                     .setDuration(Anim.duration(this, 210)).start();
         }
         Ui.bindPressAnimations(v);
@@ -3660,16 +3530,11 @@ public class MainActivity extends ShoujieActivity {
                 mainUndoBar.setTranslationY(0f);
                 mainUndoBar.animate().alpha(1f)
                         .setDuration(Anim.duration(this, 180)).start();
-            } else if (level == Anim.ELEGANT) {
-                mainUndoBar.setAlpha(0f);
-                mainUndoBar.setTranslationY(dp(24));
-                mainUndoBar.animate().alpha(1f).translationY(0f)
-                        .setInterpolator(new OvershootInterpolator(0.8f))
-                        .setDuration(Anim.duration(this, 180)).start();
             } else {
                 mainUndoBar.setAlpha(0f);
-                mainUndoBar.setTranslationY(dp(18));
+                mainUndoBar.setTranslationY(dp(level == Anim.ELEGANT ? 18 : 14));
                 mainUndoBar.animate().alpha(1f).translationY(0f)
+                        .setInterpolator(new DecelerateInterpolator(1.6f))
                         .setDuration(Anim.duration(this, 180)).start();
             }
         }
@@ -3922,6 +3787,7 @@ public class MainActivity extends ShoujieActivity {
 
     private void refreshCalendar() {
         if (calendarView == null) return;
+        cancelCalendarFoldAnim();
         final boolean animateRows = !skipNextEntrance;
         skipNextEntrance = false;
         Db db = Db.get(this);
@@ -4130,7 +3996,7 @@ public class MainActivity extends ShoujieActivity {
         weekFooter.addView(weekSummary, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView weekHint = new TextView(this);
-        weekHint.setText(Lang.t("点击展开整月"));
+        weekHint.setText(Lang.t("轻点展开整月"));
         weekHint.setTextSize(11.5f);
         weekHint.setTextColor(accent);
         weekHint.setGravity(Gravity.END);
@@ -4297,21 +4163,77 @@ public class MainActivity extends ShoujieActivity {
 
     private void applyCalendarExpandedState(boolean animate) {
         if (calendarGrid == null) return;
+        cancelCalendarFoldAnim();
         int level = Anim.level(this);
-        if (animate && level >= Anim.STANDARD) {
-            ViewGroup parent = calendarGrid.getParent() instanceof ViewGroup
-                    ? (ViewGroup) calendarGrid.getParent() : calendarGrid;
-            android.transition.AutoTransition transition = new android.transition.AutoTransition();
-            transition.setDuration(Anim.duration(this, 220));
-            android.transition.TransitionManager.beginDelayedTransition(parent, transition);
+        List<View> panels = new ArrayList<>(calendarWeekRows);
+        if (calendarWeekFooter != null) panels.add(calendarWeekFooter);
+        int count = panels.size();
+        final View[] views = panels.toArray(new View[count]);
+        final int[] startHeights = new int[count];
+        final int[] targetHeights = new int[count];
+        final boolean[] targets = new boolean[count];
+        int gridWidth = calendarGrid.getWidth() - calendarGrid.getPaddingLeft()
+                - calendarGrid.getPaddingRight();
+        if (gridWidth <= 0) {
+            gridWidth = getResources().getDisplayMetrics().widthPixels
+                    - dp(40) - calendarGrid.getPaddingLeft() - calendarGrid.getPaddingRight();
         }
-        for (int i = 0; i < calendarWeekRows.size(); i++) {
-            View row = calendarWeekRows.get(i);
-            row.setVisibility(calendarExpanded || i == calendarSelectedRow
-                    ? View.VISIBLE : View.GONE);
+        for (int i = 0; i < count; i++) {
+            View panel = views[i];
+            boolean targetVisible = i < calendarWeekRows.size()
+                    && (calendarExpanded || i == calendarSelectedRow);
+            if (calendarWeekFooter != null && i == count - 1) targetVisible = !calendarExpanded;
+            targets[i] = targetVisible;
+            ViewGroup.LayoutParams lp = panel.getLayoutParams();
+            if (panel.getVisibility() == View.VISIBLE) {
+                startHeights[i] = lp.height >= 0 ? lp.height : Math.max(0, panel.getHeight());
+            }
+            targetHeights[i] = targetVisible ? measureCalendarPanelHeight(panel, gridWidth) : 0;
         }
-        if (calendarWeekFooter != null) {
-            calendarWeekFooter.setVisibility(calendarExpanded ? View.GONE : View.VISIBLE);
+        if (animate && level != Anim.OFF) {
+            for (int i = 0; i < count; i++) {
+                View panel = views[i];
+                ViewGroup.LayoutParams lp = panel.getLayoutParams();
+                lp.height = Math.max(0, startHeights[i]);
+                panel.setVisibility(View.VISIBLE);
+                panel.setAlpha(1f);
+                panel.requestLayout();
+            }
+            final ValueAnimator anim = ValueAnimator.ofFloat(0f, 1f);
+            anim.setDuration(Anim.duration(this, 240));
+            anim.setInterpolator(new DecelerateInterpolator(1.6f));
+            anim.addUpdateListener(a -> {
+                float f = (float) a.getAnimatedValue();
+                for (int i = 0; i < count; i++) {
+                    ViewGroup.LayoutParams lp = views[i].getLayoutParams();
+                    lp.height = Math.round(startHeights[i]
+                            + (targetHeights[i] - startHeights[i]) * f);
+                }
+                calendarGrid.requestLayout();
+            });
+            anim.addListener(new AnimatorListenerAdapter() {
+                @Override public void onAnimationEnd(Animator a) {
+                    if (calendarFoldAnim != a) return;
+                    calendarFoldAnim = null;
+                    for (int i = 0; i < count; i++) {
+                        ViewGroup.LayoutParams lp = views[i].getLayoutParams();
+                        lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                        views[i].setAlpha(1f);
+                        views[i].setVisibility(targets[i] ? View.VISIBLE : View.GONE);
+                    }
+                    calendarGrid.requestLayout();
+                }
+            });
+            calendarFoldAnim = anim;
+            anim.start();
+        } else {
+            for (int i = 0; i < count; i++) {
+                ViewGroup.LayoutParams lp = views[i].getLayoutParams();
+                lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                views[i].setAlpha(1f);
+                views[i].setVisibility(targets[i] ? View.VISIBLE : View.GONE);
+            }
+            calendarGrid.requestLayout();
         }
         TextView label = (TextView) calendarView.findViewById(R.id.cal_toggle_label);
         if (label != null) {
@@ -4319,16 +4241,33 @@ public class MainActivity extends ShoujieActivity {
         }
         ImageView arrow = (ImageView) calendarView.findViewById(R.id.cal_toggle_arrow);
         if (arrow != null) {
-            if (animate && level == Anim.ELEGANT) {
-                arrow.animate().rotation(calendarExpanded ? 180f : 0f)
-                        .setInterpolator(new OvershootInterpolator(0.9f))
-                        .setDuration(Anim.duration(this, 220)).start();
-            } else if (animate && level == Anim.STANDARD) {
-                arrow.animate().rotation(calendarExpanded ? 180f : 0f)
-                        .setDuration(Anim.duration(this, 220)).start();
+            arrow.animate().cancel();
+            float rotation = calendarExpanded ? 180f : 0f;
+            if (animate && level != Anim.OFF) {
+                arrow.animate().rotation(rotation)
+                        .setInterpolator(new DecelerateInterpolator(1.6f))
+                        .setDuration(Anim.duration(this, 180)).start();
             } else {
-                arrow.setRotation(calendarExpanded ? 180f : 0f);
+                arrow.setRotation(rotation);
             }
+        }
+    }
+
+    private int measureCalendarPanelHeight(View panel, int fallbackWidth) {
+        int width = panel.getWidth();
+        if (width <= 0) width = fallbackWidth;
+        if (width <= 0) width = getResources().getDisplayMetrics().widthPixels;
+        int widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY);
+        int heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+        panel.measure(widthSpec, heightSpec);
+        return Math.max(0, panel.getMeasuredHeight());
+    }
+
+    private void cancelCalendarFoldAnim() {
+        if (calendarFoldAnim != null) {
+            ValueAnimator running = calendarFoldAnim;
+            calendarFoldAnim = null;
+            running.cancel();
         }
     }
 
@@ -4339,37 +4278,17 @@ public class MainActivity extends ShoujieActivity {
         refreshCalendar();
         if (calendarGrid == null) return;
         int level = Anim.level(this);
-        if (level == Anim.OFF) {
-            calendarGrid.setAlpha(1f);
-            calendarGrid.setTranslationX(0f);
-            calendarGrid.setScaleX(1f);
-            calendarGrid.setScaleY(1f);
-            return;
-        }
+        calendarGrid.setAlpha(1f);
+        calendarGrid.setTranslationX(0f);
+        calendarGrid.setTranslationY(0f);
+        calendarGrid.setScaleX(1f);
+        calendarGrid.setScaleY(1f);
+        if (level == Anim.OFF) return;
+        // Date selection and month navigation fade in place; the grid keeps its
+        // bounds so the surrounding cards never jump.
         calendarGrid.setAlpha(0f);
-        if (level == Anim.SMOOTH) {
-            calendarGrid.setTranslationX(0f);
-            calendarGrid.setScaleX(1f);
-            calendarGrid.setScaleY(1f);
-            calendarGrid.animate().alpha(1f)
-                    .setDuration(Anim.duration(this, 180)).start();
-        } else if (level == Anim.ELEGANT) {
-            calendarGrid.setTranslationX(dp(20) * direction);
-            calendarGrid.setScaleX(0.98f);
-            calendarGrid.setScaleY(0.98f);
-            calendarGrid.animate().alpha(1f)
-                    .translationX(0f)
-                    .scaleX(1f)
-                    .scaleY(1f)
-                    .setInterpolator(new OvershootInterpolator(0.5f))
-                    .setDuration(Anim.duration(this, 180)).start();
-        } else {
-            calendarGrid.setTranslationX(dp(14) * direction);
-            calendarGrid.setScaleX(1f);
-            calendarGrid.setScaleY(1f);
-            calendarGrid.animate().alpha(1f).translationX(0f)
-                    .setDuration(Anim.duration(this, 180)).start();
-        }
+        calendarGrid.animate().alpha(1f)
+                .setDuration(Anim.duration(this, 180)).start();
     }
 
     private void moveCalendarMonth(int delta) {

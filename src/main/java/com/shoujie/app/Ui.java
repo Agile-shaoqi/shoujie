@@ -24,7 +24,6 @@ import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.view.ViewOutlineProvider;
 import android.view.animation.DecelerateInterpolator;
-import android.view.animation.OvershootInterpolator;
 import android.graphics.Outline;
 import android.util.TypedValue;
 import android.view.MotionEvent;
@@ -51,6 +50,10 @@ public final class Ui {
                 && !(root instanceof EditText)
                 && !(root instanceof Spinner)) {
             root.setOnTouchListener((v, event) -> {
+                // Never shrink a whole card or row when it is tapped: only compact,
+                // leaf controls get a tactile press scale. Larger surfaces keep the
+                // bounded ripple, so closing or tapping one does not move the page.
+                if (!usesPressScale(v)) return false;
                 int level = Anim.level(v.getContext());
                 if (level == Anim.OFF) {
                     v.setScaleX(1f);
@@ -64,14 +67,9 @@ public final class Ui {
                             .setDuration(Anim.duration(v.getContext(), 80)).start();
                 } else if (event.getActionMasked() == MotionEvent.ACTION_UP
                         || event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
-                    if (level == Anim.ELEGANT) {
-                        v.animate().scaleX(1f).scaleY(1f)
-                                .setInterpolator(new OvershootInterpolator(1.1f))
-                                .setDuration(Anim.duration(v.getContext(), 130)).start();
-                    } else {
-                        v.animate().scaleX(1f).scaleY(1f)
-                                .setDuration(Anim.duration(v.getContext(), 130)).start();
-                    }
+                    v.animate().scaleX(1f).scaleY(1f)
+                            .setInterpolator(new DecelerateInterpolator(1.6f))
+                            .setDuration(Anim.duration(v.getContext(), 130)).start();
                 }
                 return false;
             });
@@ -82,6 +80,18 @@ public final class Ui {
                 bindPressAnimations(group.getChildAt(i));
             }
         }
+    }
+
+    private static boolean usesPressScale(View view) {
+        if (view instanceof ViewGroup) return false;
+        int width = view.getWidth();
+        int height = view.getHeight();
+        if (width <= 0 || height <= 0) return false;
+        DisplayMetrics metrics = view.getResources().getDisplayMetrics();
+        long screenArea = (long) metrics.widthPixels * metrics.heightPixels;
+        long viewArea = (long) width * height;
+        // Compact buttons feel crisp; large tiles and full-width rows stay still.
+        return screenArea <= 0 || viewArea * 8L < screenArea;
     }
 
     /**
@@ -141,26 +151,13 @@ public final class Ui {
         view.setScaleY(1f);
         long actualDelay = Anim.entryDelay(context, delay);
         long actualDuration = Anim.duration(context, 230);
-        if (level == Anim.ELEGANT) {
-            view.setScaleX(0.97f);
-            view.setScaleY(0.97f);
-            view.animate()
-                    .alpha(1f)
-                    .translationY(0f)
-                    .scaleX(1f)
-                    .scaleY(1f)
-                    .setStartDelay(actualDelay)
-                    .setDuration(actualDuration)
-                    .setInterpolator(new OvershootInterpolator(0.65f))
-                    .start();
-        } else {
-            view.animate()
-                    .alpha(1f)
-                    .translationY(0f)
-                    .setStartDelay(actualDelay)
-                    .setDuration(actualDuration)
-                    .start();
-        }
+        view.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay(actualDelay)
+                .setDuration(actualDuration)
+                .setInterpolator(new DecelerateInterpolator(1.6f))
+                .start();
     }
 
     /**

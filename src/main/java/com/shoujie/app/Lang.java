@@ -2837,6 +2837,22 @@ public final class Lang {
         XML_ZH_EN.put("守界 v1.0.0 稳定版 · 历次更新", "Shoujie v1.0.0 Stable · Release history");
         XML_ZH_EN.put("前四张预设自然背景来自 Unsplash，采用 Unsplash License：\n", "The first four preset natural backgrounds come from Unsplash under the Unsplash License:\n");
 
+        // Plain-language empty states and labels (keep both maps in sync).
+        XML_ZH_EN.put("今天还没有打卡项。\n点右上角“+ 新建”，添加第一项。", "No check-ins yet today.\nTap “+ New” in the top right to add your first one.");
+        ZH_EN.put("今天还没有打卡项。\n点右上角“+ 新建”，添加第一项。", "No check-ins yet today.\nTap “+ New” in the top right to add your first one.");
+        XML_ZH_EN.put("还没有重复计划。\n新建计划时，把重复周期设为“每天”或“工作日”。", "No repeating plans yet.\nWhen creating a plan, set the repeat to “Daily” or “Weekdays”.");
+        ZH_EN.put("还没有重复计划。\n新建计划时，把重复周期设为“每天”或“工作日”。", "No repeating plans yet.\nWhen creating a plan, set the repeat to “Daily” or “Weekdays”.");
+        XML_ZH_EN.put("这一天还没有安排。\n点上方按钮，添加计划、打卡或未来倒计时。", "Nothing scheduled for this day yet.\nUse the buttons above to add a plan, check-in, or countdown.");
+        ZH_EN.put("这一天还没有安排。\n点上方按钮，添加计划、打卡或未来倒计时。", "Nothing scheduled for this day yet.\nUse the buttons above to add a plan, check-in, or countdown.");
+        XML_ZH_EN.put("展开全部设置", "Show all settings");
+        ZH_EN.put("展开全部设置", "Show all settings");
+        XML_ZH_EN.put("点小羊，摸摸它 · 长按小羊，喂它吃草", "Tap the little sheep to pet it · Long-press to feed it grass");
+        ZH_EN.put("点小羊，摸摸它 · 长按小羊，喂它吃草", "Tap the little sheep to pet it · Long-press to feed it grass");
+        ZH_EN.put("还没有保存的预设。\n开始专注前，在确认框里点“保存为预设”，常用配置就会留在这里。", "No saved presets yet.\nBefore starting a focus session, tap “Save as preset” in the confirmation dialog and your favorite settings will stay here.");
+        XML_ZH_EN.put("保存后，如果打卡日期是今天，会直接进入添加证明；也可以先返回，之后在“打卡”页完成打卡。", "If the check-in date is today, saving opens the proof screen right away. You can also go back and complete the check-in later from the Check-in page.");
+        ZH_EN.put("保存后，如果打卡日期是今天，会直接进入添加证明；也可以先返回，之后在“打卡”页完成打卡。", "If the check-in date is today, saving opens the proof screen right away. You can also go back and complete the check-in later from the Check-in page.");
+        ZH_EN.put("轻点展开整月", "Tap to expand the month");
+
     }
 
     private Lang() {}

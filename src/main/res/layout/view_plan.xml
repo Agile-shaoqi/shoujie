@@ -85,7 +85,7 @@
             android:background="@drawable/bg_card"
             android:lineSpacingExtra="4dp"
             android:padding="18dp"
-            android:text="还没有重复计划。&#10;新建时可以选“每天”或“工作日”。"
+            android:text="还没有重复计划。&#10;新建计划时，把重复周期设为“每天”或“工作日”。"
             android:textColor="@color/muted"
             android:textSize="14sp" />
     </LinearLayout>

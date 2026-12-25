@@ -21,6 +21,10 @@ public abstract class ShoujieActivity extends Activity {
             getWindow().setWindowAnimations(R.style.ActivityAnimationSmooth);
         } else if (level == Anim.ELEGANT) {
             getWindow().setWindowAnimations(R.style.ActivityAnimationElegant);
+        } else {
+            // Do not fall back to the device's window animation (which may slide or
+            // zoom the entire page). Standard uses a short fade in place.
+            getWindow().setWindowAnimations(R.style.ActivityAnimationStandard);
         }
     }
 

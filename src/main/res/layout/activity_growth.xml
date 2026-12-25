@@ -211,7 +211,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="7dp"
             android:gravity="center"
-            android:text="点小羊：摸摸它　·　长按小羊：喂草"
+            android:text="点小羊，摸摸它 · 长按小羊，喂它吃草"
             android:textColor="@color/muted"
             android:textSize="11.5sp" />
 
