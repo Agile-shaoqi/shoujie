@@ -16,7 +16,7 @@ jobs:
     env:
       ANDROID_SDK: C:\Android\android-sdk
       # Keep the throwaway key outside build/: build.sh wipes that directory.
-      SHOUJIE_KEYSTORE: ${{ runner.temp }}/shoujie-ci-keystore.p12
+      SHOUJIE_KEYSTORE: ${{ github.workspace }}/ci-keystore.p12
       SHOUJIE_KEY_ALIAS: shoujie-ci
     steps:
       - uses: actions/checkout@v4
