@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="white">#FFFFFF</color>
+    <color name="page">#F4F6F4</color>
+    <color name="ink">#1F2A2A</color>
+    <color name="muted">#5F6D6A</color>
+    <color name="accent">#2F6F5E</color>
+    <color name="accent_dark">#245548</color>
+    <color name="accent_soft">#E7F0EC</color>
+    <color name="line">#E3E9E6</color>
+    <color name="warn">#8A5525</color>
+    <color name="warn_soft">#FBF1E6</color>
+    <color name="danger">#B5544A</color>
+    <color name="danger_soft">#F9E9E7</color>
+    <color name="bg_top">#E8F1EC</color>
+    <color name="bg_bottom">#F5F0E6</color>
+    <color name="glass_white">#D9FFFFFF</color>
+    <color name="glass_white_soft">#B3FFFFFF</color>
+    <color name="glass_border">#99FFFFFF</color>
+    <color name="dark_ink">#F4F8F6</color>
+    <color name="sound_overlay">#26FFFFFF</color>
+    <color name="dark_muted">#B7C7C2</color>
+    <color name="chart_1">#3B9C8F</color>
+    <color name="chart_2">#E08A6B</color>
+    <color name="chart_3">#E6B85C</color>
+    <color name="chart_4">#6D9CD3</color>
+    <color name="chart_5">#A58BC8</color>
+    <color name="chart_6">#D98DA8</color>
+    <color name="chart_7">#7FB56D</color>
+    <color name="chart_8">#7C8F9E</color>
+</resources>

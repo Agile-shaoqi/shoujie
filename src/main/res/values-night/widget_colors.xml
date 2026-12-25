@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_glass_start">#E61D2523</color>
+    <color name="widget_glass_end">#CC111815</color>
+    <color name="widget_glass_stroke">#40FFFFFF</color>
+    <color name="widget_ink">#F4F8F6</color>
+    <color name="widget_muted">#B7C7C2</color>
+    <color name="widget_accent">#8BD6BF</color>
+    <color name="widget_on_accent">#0F231D</color>
+    <color name="widget_accent_soft">#263F38</color>
+    <color name="widget_soft_button">#338BD6BF</color>
+    <color name="widget_divider">#33FFFFFF</color>
+    <color name="widget_danger">#FFD7CD</color>
+    <color name="widget_danger_soft">#3D2622</color>
+</resources>

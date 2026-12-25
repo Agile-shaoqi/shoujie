@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_glass" android:clipToOutline="true">
+    <ImageView android:id="@+id/widget_quick_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" />
+    <LinearLayout android:id="@+id/widget_quick_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp">
+        <TextView android:id="@+id/widget_quick_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="快捷计时" android:textColor="@color/widget_muted" android:textSize="11sp" />
+        <TextView android:id="@+id/widget_quick_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:maxLines="1" android:text="选择模式 · 开始前确认任务与锁机" android:textColor="@color/widget_ink" android:textSize="11sp" />
+        <LinearLayout android:id="@+id/widget_quick_start_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:orientation="horizontal">
+            <TextView android:id="@+id/widget_quick_start_open" style="@style/WidgetButtonPrimary" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginRight="5dp" android:layout_weight="1" android:text="正计时" />
+            <TextView android:id="@+id/widget_quick_start_5" style="@style/WidgetButtonSoft" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginRight="5dp" android:layout_weight="1" android:text="5 分" />
+            <TextView android:id="@+id/widget_quick_start_25" style="@style/WidgetButtonSoft" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginRight="5dp" android:layout_weight="1" android:text="25 分" />
+            <TextView android:id="@+id/widget_quick_start_45" style="@style/WidgetButtonSoft" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="45 分" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/widget_quick_active_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone">
+            <Chronometer android:id="@+id/widget_quick_chrono" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="@color/widget_ink" android:textSize="24sp" android:textStyle="bold" />
+            <TextView android:id="@+id/widget_quick_static" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="@color/widget_ink" android:textSize="23sp" android:textStyle="bold" android:visibility="gone" />
+            <TextView android:id="@+id/widget_quick_pause" style="@style/WidgetSmallButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="4dp" android:background="@drawable/widget_btn_soft" android:text="暂停" android:textColor="@color/widget_ink" />
+            <TextView android:id="@+id/widget_quick_resume" style="@style/WidgetSmallButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="4dp" android:background="@drawable/widget_btn_primary" android:text="继续" android:textColor="@color/widget_on_accent" android:visibility="gone" />
+            <TextView android:id="@+id/widget_quick_end" style="@style/WidgetSmallButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="4dp" android:background="@drawable/widget_btn_danger" android:text="结束" android:textColor="@color/widget_danger" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

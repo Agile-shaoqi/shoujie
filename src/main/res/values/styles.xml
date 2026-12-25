@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorPrimary">@color/accent</item>
+        <item name="android:colorPrimaryDark">@color/accent_dark</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@drawable/bg_app</item>
+        <item name="android:statusBarColor">@color/bg_top</item>
+        <item name="android:navigationBarColor">@color/bg_bottom</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="AppDialogTheme" parent="@android:style/Theme.Material.Light.Dialog">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+        <item name="android:windowAnimationStyle">@style/AppDialogAnimation</item>
+    </style>
+
+    <style name="AppDialogAnimation">
+        <item name="android:windowEnterAnimation">@anim/dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/dialog_exit</item>
+    </style>
+
+    <style name="AppDialogAnimationSmooth">
+        <item name="android:windowEnterAnimation">@anim/dialog_fade_in</item>
+        <item name="android:windowExitAnimation">@anim/dialog_fade_out</item>
+    </style>
+
+    <style name="AppDialogAnimationElegant">
+        <item name="android:windowEnterAnimation">@anim/dialog_elegant_in</item>
+        <item name="android:windowExitAnimation">@anim/dialog_elegant_out</item>
+    </style>
+
+    <style name="AppDialogAnimationOff">
+        <item name="android:windowEnterAnimation">@anim/dialog_none</item>
+        <item name="android:windowExitAnimation">@anim/dialog_none</item>
+    </style>
+
+    <style name="ActivityAnimationSmooth">
+        <item name="android:windowEnterAnimation">@anim/activity_fade_in</item>
+        <item name="android:windowExitAnimation">@anim/activity_fade_out</item>
+    </style>
+
+    <style name="ActivityAnimationElegant">
+        <item name="android:windowEnterAnimation">@anim/activity_elegant_in</item>
+        <item name="android:windowExitAnimation">@anim/activity_elegant_out</item>
+    </style>
+
+    <style name="ActivityAnimationOff">
+        <item name="android:windowEnterAnimation">@anim/dialog_none</item>
+        <item name="android:windowExitAnimation">@anim/dialog_none</item>
+    </style>
+
+    <style name="CountdownTheme" parent="AppTheme">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
+    <style name="TransparentWidgetActivity" parent="AppTheme">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
+    <style name="SoundTheme" parent="AppTheme">
+        <item name="android:windowBackground">@drawable/bg_lock</item>
+        <item name="android:statusBarColor">#0B2226</item>
+        <item name="android:navigationBarColor">#08171A</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <style name="BaseAction">
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:paddingTop">11dp</item>
+        <item name="android:paddingBottom">11dp</item>
+        <item name="android:minHeight">46dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="PrimaryAction" parent="BaseAction">
+        <item name="android:background">@drawable/bg_button_primary</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+    <style name="SecondaryAction" parent="BaseAction">
+        <item name="android:background">@drawable/bg_button_secondary</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+    <style name="SoftAction" parent="BaseAction">
+        <item name="android:background">@drawable/bg_button_soft</item>
+        <item name="android:textColor">@color/accent_dark</item>
+    </style>
+    <style name="DangerSoftAction" parent="BaseAction">
+        <item name="android:background">@drawable/bg_button_danger</item>
+        <item name="android:textColor">@color/danger</item>
+    </style>
+    <style name="DarkPrimaryAction" parent="BaseAction">
+        <item name="android:background">@drawable/bg_dark_primary</item>
+        <item name="android:textColor">#163234</item>
+    </style>
+    <style name="DarkSecondaryAction" parent="BaseAction">
+        <item name="android:background">@drawable/bg_dark_secondary</item>
+        <item name="android:textColor">@color/dark_ink</item>
+    </style>
+    <style name="DarkDangerAction" parent="BaseAction">
+        <item name="android:background">@drawable/bg_dark_danger</item>
+        <item name="android:textColor">#FFD7CD</item>
+    </style>
+    <style name="SectionLabel">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.04</item>
+        <item name="android:layout_marginTop">18dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+    </style>
+    <style name="FieldLabel">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:layout_marginTop">14dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+    </style>
+    <style name="WidgetText">
+        <item name="android:textColor">@color/widget_ink</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+    <style name="WidgetMuted">
+        <item name="android:textColor">@color/widget_muted</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+    <style name="WidgetButton">
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingLeft">8dp</item>
+        <item name="android:paddingRight">8dp</item>
+        <item name="android:paddingTop">7dp</item>
+        <item name="android:paddingBottom">7dp</item>
+        <item name="android:minHeight">32dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="WidgetButtonPrimary" parent="WidgetButton">
+        <item name="android:background">@drawable/widget_btn_primary</item>
+        <item name="android:textColor">@color/widget_on_accent</item>
+    </style>
+    <style name="WidgetButtonSoft" parent="WidgetButton">
+        <item name="android:background">@drawable/widget_btn_soft</item>
+        <item name="android:textColor">@color/widget_ink</item>
+    </style>
+    <style name="WidgetButtonDanger" parent="WidgetButton">
+        <item name="android:background">@drawable/widget_btn_danger</item>
+        <item name="android:textColor">@color/widget_danger</item>
+    </style>
+    <style name="WidgetSmallButton" parent="WidgetButton">
+        <item name="android:textSize">11sp</item>
+        <item name="android:minHeight">27dp</item>
+        <item name="android:paddingLeft">7dp</item>
+        <item name="android:paddingRight">7dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+    </style>
+</resources>

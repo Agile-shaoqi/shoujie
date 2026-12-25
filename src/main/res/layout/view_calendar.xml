@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="18dp"
+        android:paddingTop="18dp"
+        android:paddingRight="18dp"
+        android:paddingBottom="28dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="日历"
+                android:textColor="@color/ink"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/cal_today"
+                style="@style/SoftAction"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="回到今天" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/cal_prev"
+                style="@style/SoftAction"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="上月"
+                android:drawableStart="@drawable/ic_back_arrow"
+                android:drawableTint="@color/accent_dark"
+                android:gravity="center"
+                android:text="" />
+
+            <TextView
+                android:id="@+id/cal_month"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:textColor="@color/ink"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/cal_next"
+                style="@style/SoftAction"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="下月"
+                android:drawableStart="@drawable/ic_chevron_right"
+                android:drawableTint="@color/accent_dark"
+                android:gravity="center"
+                android:text="" />
+
+            <LinearLayout
+                android:id="@+id/cal_toggle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="8dp"
+                android:background="@drawable/bg_button_secondary"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="10dp"
+                android:paddingTop="6dp"
+                android:paddingRight="8dp"
+                android:paddingBottom="6dp">
+
+                <TextView
+                    android:id="@+id/cal_toggle_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="展开整月"
+                    android:textColor="@color/ink"
+                    android:textSize="13sp" />
+
+                <ImageView
+                    android:id="@+id/cal_toggle_arrow"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginLeft="2dp"
+                    android:src="@drawable/ic_chevron_down" />
+            </LinearLayout>
+        </LinearLayout>
+
+
+        <LinearLayout
+            android:id="@+id/cal_grid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="6dp" />
+
+        <TextView
+            android:id="@+id/cal_selected"
+            style="@style/SectionLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="今天" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="4dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/cal_add_plan"
+                style="@style/SoftAction"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="6dp"
+                android:layout_weight="1"
+                android:text="＋计划" />
+
+            <TextView
+                android:id="@+id/cal_add_checkin"
+                style="@style/SoftAction"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="6dp"
+                android:layout_weight="1"
+                android:text="＋打卡" />
+
+            <TextView
+                android:id="@+id/cal_add_future"
+                style="@style/SoftAction"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="＋未来" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/cal_day_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:id="@+id/cal_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+                android:drawableTop="@drawable/ic_nav_calendar"
+                android:drawablePadding="8dp"
+                android:drawableTint="@color/muted"
+                android:gravity="center"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_card"
+            android:padding="18dp"
+            android:text="这一天还没有计划、打卡或未来倒计时。"
+            android:textColor="@color/muted"
+            android:textSize="14sp" />
+    </LinearLayout>
+</ScrollView>

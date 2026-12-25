@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:shortcutId="start_focus"
+        android:shortcutShortLabel="@string/shortcut_start_focus"
+        android:shortcutLongLabel="@string/shortcut_start_focus"
+        android:icon="@drawable/ic_ram_dark">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="shoujie://shortcut/start_focus"
+            android:targetClass="com.shoujie.app.ShortcutActivity"
+            android:targetPackage="com.shoujie.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:shortcutId="new_plan"
+        android:shortcutShortLabel="@string/shortcut_new_plan"
+        android:shortcutLongLabel="@string/shortcut_new_plan"
+        android:icon="@drawable/ic_nav_plan">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="shoujie://shortcut/new_plan"
+            android:targetClass="com.shoujie.app.ShortcutActivity"
+            android:targetPackage="com.shoujie.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:shortcutId="new_future"
+        android:shortcutShortLabel="@string/shortcut_new_future"
+        android:shortcutLongLabel="@string/shortcut_new_future"
+        android:icon="@drawable/ic_nav_calendar">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="shoujie://shortcut/new_future"
+            android:targetClass="com.shoujie.app.ShortcutActivity"
+            android:targetPackage="com.shoujie.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:shortcutId="new_checkin"
+        android:shortcutShortLabel="@string/shortcut_new_checkin"
+        android:shortcutLongLabel="@string/shortcut_new_checkin"
+        android:icon="@drawable/ic_nav_checkin">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="shoujie://shortcut/new_checkin"
+            android:targetClass="com.shoujie.app.ShortcutActivity"
+            android:targetPackage="com.shoujie.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:shortcutId="growth"
+        android:shortcutShortLabel="@string/shortcut_growth"
+        android:shortcutLongLabel="@string/shortcut_growth"
+        android:icon="@drawable/ic_ram_dark">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="shoujie://shortcut/growth"
+            android:targetClass="com.shoujie.app.ShortcutActivity"
+            android:targetPackage="com.shoujie.app" />
+    </shortcut>
+</shortcuts>

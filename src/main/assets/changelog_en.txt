@@ -1,0 +1,457 @@
+v3.1.3
+- The update section on My now shows when the last check ran and its result. Failed checks keep their reason, and manual Check for updates always runs immediately, outside the automatic interval and backoff.
+- Update downloads now show the bytes received, total size, live speed and estimated time left. Cancel aborts the active connection and cleans temporary files; a failed download can be retried directly.
+- Removed the plaintext signing password from source, storing it with Windows DPAPI for the current user and using a throwaway key in CI. Release publishing now verifies that the remote branch, commit and tag point to the same commit, with GitHub Actions build checks added.
+
+v3.1.2
+- Fixed automatic update-check timing: the 24-hour timer now restarts only after the manifest is fetched and validated; failed checks back off for 15, 30, then 60 minutes to avoid repeated requests.
+- Pending install state now survives the app being reclaimed. Returning to the foreground with install permission granted re-verifies the cached APK and resumes the installer; cancelling the permission prompt discards the pending package.
+- Update downloads now allow only HTTPS GitHub hosts, limit redirects, and check the manifest size against the response header, downloaded bytes and final length. Oversized or truncated downloads are rejected before SHA-256, package, version and signature verification.
+- Moved the version to the single version.properties source, added release.sh for build, tests and release verification, and added automated update-policy tests.
+
+v3.1.1
+- Online-update test release: version 3.1.1 (versionCode 304) verifies the full flow from 3.1.0: checking for an update, downloading, verifying and installing it.
+- No feature or data changes; after installing, confirm that the version shown on the My page is 3.1.1.
+
+v3.1.0
+- Added “Check for updates”: the app checks GitHub Releases automatically once per day at launch, and can also be checked manually from My.
+- When a newer version exists, the app shows release notes and package size; users can choose Later or Download and install.
+- After download, the APK is verified by SHA-256, package name, version code and signature before opening the system installer; missing unknown-source permission is guided to Settings.
+- Download or verification failures leave the current version and data untouched; the update source is configured by GitHub owner/repo in UpdateConfig.
+
+v3.0.2
+- Rewrote the in-app “User guide and tips” as a quick-reference page: Quick start, Focus & lock, Plans & check-ins, Little Sheep growth, Backup & restore, Widgets & shortcuts, Appearance & permissions.
+- Removed long background explanations and repeated prose; kept the 3.0.0 feature scope and 2.x history.
+
+v3.0.1
+- Updated the in-app “User guide and tips” to match 3.0.0: focus/Pomodoro, advanced plan/check-in repeats and carry-over, Little Sheep growth, Backup center, automatic/encrypted/merge backups, widgets and permission self-check.
+- Restored the version-by-version 2.x changelog below the 3.0.0 category summary; history from 2.7.19 backwards is shown again.
+
+v3.0.0 Official
+This is the consolidated official release for 2.x with no new features; it gathers the important improvements from 2.0.0–2.7.19 and unifies version and release notes.
+[Focus & Lock]
+- Stopwatch, countdown and time-range focus with custom 1–1440 minutes; Pomodoro supports 25/5/4-round long breaks with adjustable durations, and breaks release the lock automatically.
+- Notes at focus end; choose reasons for early end, pause or stepping away; deep lock, temporary task switching, notification pause/resume/end early/extend 5 min.
+- Lock permission/accessibility disconnect warnings, whitelist, full-screen countdown; Home Start-focus card supports stopwatch/countdown/time range, common durations and a compact lock switch.
+- Focus presets save category, duration, lock/deep-lock, whitelist and ambient sound, shared by widgets, shortcuts, tiles and pre-start confirmation; launcher shortcuts can start focus.
+[Plans, Check-ins & Repeat]
+- Check-ins support targets (1–999), progress, auto-complete, add proof and carry over to tomorrow; today's plans show actual start/end times and focus duration.
+- Repeat rules support every N days, selected weekdays, day of month, skip once, weekend shift and 2026–2027 holidays; edit "this one only" or "all repeats".
+- Early reminders support multiple choices and custom minutes, snooze 5 minutes and missed reminders; category hierarchy (parent/child).
+- History supports copy, batch mark, filters by keyword/category/status/date and 10-second undo; future countdowns support search and archive/date filters.
+- Manual .ics import/export; check-in page simplified: today card keeps only the primary button, repeat cards keep only "⋯", and carry/delete/re-timing move to long-press or the menu.
+[Little Sheep Growth]
+- Growth ledger, level XP, streak, growth diary, weekly/monthly share cards; growth collection filters All/Unlocked/Locked with conditions and rarity.
+- Seasonal/weather meadow scene with particles and autonomous actions; pet and feed; personality (Calm/Lively/Foodie/Sleepy) affects behaviour and tone; titles are earned from real growth data.
+- Sheep state during focus on the Home focus card; companion letter/unread notice and Me-tab dot after focus/plan/check-in; growth identity compressed to two lines.
+- Growth data exports as plain text, JSON or CSV; restore from JSON with preview and rollback; export/restore live in the top More menu.
+[Backup & Data]
+- Automatic backup on first launch each day, default 7 copies, adjustable 3/7/14/30; back up now, restore latest, clean up and manage any backup.
+- Local encrypted backups, preview before import, pre-restore rollback point, undo last import; automatic backups and rollback files stay on this device.
+- Merge import with preview, keep-local/append-duplicates policy, dedupe plans/check-ins/templates/future events and merge proof attachments; a rollback point is kept.
+- Database upgraded to 16 with automatic migration; old backups auto-upgrade; category hierarchy, growth ledger, check-in targets, birthday and related data travel with backups.
+[Appearance, Widgets & UI]
+- 8 backgrounds, 24 solar terms plus festival/birthday backgrounds, accent colours, dark mode, animation levels (Off/Smooth/Standard/Elegant).
+- 7 widget types (including 3×2 Little Sheep growth), unified image corners and borders, fixed white widgets, white edges and loading errors; new check-in and growth shortcuts.
+- My page redesigned with tool cards + Backup center; Growth page More menu; unified centered empty states with icons; rounded dialogs and StyledSpinner.
+- Unified type scale, text colour semantics, touch targets, dialog press feedback and vector arrows; Frequent/Continue tags and sorting retained.
+[Language, Accessibility & Quality]
+- Complete Chinese/English UI coverage and all English strings from the 2.x cycle; new automated tests for translation completeness, design consistency, UI, encrypted backup, .ics, growth, automatic backup and database migration.
+- Accessibility descriptions, font-scale audit and animation-level fallback; removed duplicate bottom export/restore buttons and extra Brush/Play interactions from Growth, keeping pet/feed.
+
+v2.7.19
+- Added English for ~235 missing Java strings across focus dialogs, Pomodoro, countdown, plan/check-in editors, repeat rules, future filters, .ics import/export, plan detail, presets, permission self-check, weekly share card, lock prompts and quick notifications.
+- Replaced all remaining character arrows in the UI with vector arrows: back, cancel, skip, edit, more settings, expand all, whitelist, full screen, calendar previous/next, date picker, Backup center and growth fold headers.
+- Added two consistency guards:
+  - tests/translation_audit.py checks every Chinese Lang.t string has an English mapping;
+  - tests/design_audit.py checks non-widget font sizes, clickable text color semantics, leftover character arrows and widget shell rules.
+- Both scripts run from tests/run-logic-tests.sh for future updates.
+
+v2.7.18
+- Growth top More/Report both get 44dp min height and vertical centering, fixing the misalignment.
+- More English ellipsis fixes: growth stat labels allow two lines and use short Plans done / Check-ins done; scene pills and Home focus entries allow two lines; share-card title allows two lines; dialog list rows allow 4 lines so long title conditions are not truncated.
+- Unified text color semantics: ink for titles/key values, muted for descriptions, accent for clickable entries, warn/danger for warnings.
+- All Back/Cancel/Skip/Edit entries now use accent, including growth identity/fold headings, Skin back, Plan detail back/skip/edit and the ICS back icon; Backup center arrow follows accent.
+- Backup center button English shortened further while keeping auto-fit text.
+
+v2.7.17
+- Removed the duplicate “Export growth data / Restore growth from JSON” buttons at the bottom of the Growth page; both remain in the top More menu.
+- Removed the Brush and Play buttons and their interaction/scene/counter logic; only tap-to-pet and long-press-to-feed remain.
+
+v2.7.16
+- Fixed Growth page top More/Report misalignment by giving both a 44dp min height and vertical centering.
+- English ellipsis pass: growth stat labels allow two lines and use short stat words (Plans done / Check-ins done); scene pills and Home focus links allow two lines; share-card title allows two lines; backup buttons keep auto-fit sizing.
+- Unified text color semantics: ink for titles/key values, muted for descriptions/labels, accent for clickable links and expandable headers, warn/danger for warnings; growth identity line, fold titles and share-card back now use accent, with matching arrow tint.
+- Growth stat labels now use “Plans done / Check-ins done” instead of action-style “Mark check-in done”.
+
+v2.7.15
+- Check-in simplification implemented as Plan A: today’s check-in card keeps only one primary button (check in / add proof / view proof); the card “⋯” is removed, while carry/delete remain on long-press and Reopen.
+- Repeating check-in cards keep only the top-right “⋯”; the always-visible reset switch and delete button are removed, with reset-after-interruption and delete moved into the “⋯” menu.
+- Repeating check-in cards now show today’s “Done / Pending” status while keeping the title, repeat/category, and streak text.
+- The “Frequent” tag and sorting remain.
+
+v2.7.14
+- Backup center two-column buttons now auto-fit text and use shorter English labels to avoid ellipsis.
+- Growth data switches from four columns to a 2×2 grid with single-line values/labels, avoiding tall rows under English or large fonts.
+- Growth scene status/weather pills are width-limited with ellipsis so they cannot collide.
+- Home “focusing” card moves Whitelist/Full-screen to a second line, away from the status label.
+- Check-in row “⋯” moves to the title row, leaving only the primary button on the right.
+- Backup center link/button English shortened further (Restore latest / Manage backups / Undo import).
+
+v2.7.13
+- Widget white-edge fix: removed the 1dp white stroke from widget_glass and the 1dp inset on the background image, so the artwork extends right to the rounded edge; the container outline still provides the rounded clip.
+
+v2.7.12
+- Widget whitening fix, take two: removed the border overlay child entirely and merged the stroke into the rounded glass background, with a 1dp inset on the image so the stroke stays visible.
+- Lowered the background bitmap budget to 120k pixels (~480KB), avoiding cases where the bitmap is not displayed and only the translucent light base remains.
+- Kept ARGB_8888 and aspect-preserving scaling.
+
+v2.7.11
+- Fixed 2.7.10 widget loading failure: the border overlay used a plain View, which RemoteViews does not support; replaced with FrameLayout, keeping the transparent stroke and no foreground overlay.
+
+v2.7.10
+- Fixed washed-out widgets: removed the root android:foreground border overlay and moved the border to a transparent child View; the foreground overlay could whiten the whole widget including artwork and text.
+- Widget border drawable has no fill, avoiding white foreground fills on some launchers.
+
+v2.7.9
+- Typography scale consolidated: non-widget pages now use fewer sizes (11.5 / 13 / 14 / 15 / 16 / 17 / 22 / 24), removing the tiny 12/12.5/13/13.5 differences.
+- Contrast tuned: muted is now #5F6D6A and warn is #8A5525, improving legibility on white and page backgrounds.
+- Light widget white veil lowered from about 55%–85% to about 30%–65%, making the artwork clearer.
+- AppDialog buttons now share press-scale feedback, including dialog lists and the custom Backup center buttons.
+- Card “⋯” and growth-page More/Report entries get 44dp touch targets.
+- List card padding standardized to 14/12 for a more even rhythm.
+- Permission card, language entry and skin entry now use vector arrows instead of text arrows.
+
+v2.7.8
+- Fixed washed-out widgets: the RGB_565 background bitmap used in 2.7.7 was not displayed by some launchers and was oversized; switched back to ARGB_8888 with a safer ~800 KB pixel budget, keeping aspect-preserving scaling and the separate border.
+
+v2.7.7
+- Widget background: scales by a pixel budget instead of clamping each axis at 360px, preserving aspect ratio; uses RGB_565 to reduce Binder payload while improving clarity on high-density screens.
+- Notification “Once more” preserves the original lock/deep-lock mode and whitelist; if the category was deleted it falls back to the most recent category.
+- Completed/early-ended plans and check-ins gain “Reopen”, covering focus-ended and auto-ended records.
+- English labels added for launcher shortcuts.
+- Empty states for history, categories, presets, calendar, review and Home now share the centered card + small icon style.
+- Changelog, Guide and Self-check back buttons use the vector arrow; growth fold headers and the Backup center entry also use vector arrows.
+
+v2.7.6
+- Home focus card: the large lock button is now a compact Lock switch row; removed the repetitive “tap to switch” copy.
+- The Backup center card is tappable as a whole; the “Open backup center” button is removed to save space.
+- Growth identity is compressed to two lines: name · Lv., and personality · title; tap the second line for all titles.
+- Plan/check-in cards now have a visible “⋯” action entry while long-press remains; recently used repeating check-ins get a “Frequent” tag and move up, carried plans get a “Continue” tag and move first.
+- Plan/check-in empty states are unified as centered cards with small icons.
+- Launcher shortcuts add “New check-in” and “Growth”.
+- Focus-end notifications add “View sheep” and “Once more” (same task/category/duration).
+- Completion of check-ins, quantity progress and manual plan completion now supports a 10s Undo that reopens the item and removes its growth event.
+- Fixed widget image/border mismatch: bitmap no longer bakes corners/border; the container outline clips the image and a separate border draws over it, so the border still aligns after scaling.
+
+v2.7.5
+- My page: swapped Backup center and Expand all settings, with Backup center above.
+- Plan page: removed the explanatory paragraph under the title; title, New button and empty states remain.
+- Check-in page: the repeating check-in card now only drops “只看是否完成”, keeping the repeat/category line, streak, reset switch and delete; Add check-in removes the same redundant “check-in does not look at duration” phrase but keeps the save hint.
+- Backup center: grouped into Data backup / Automatic backup / Merge with two-column buttons; Undo last import and Manage automatic backups are text entries to reduce flat-list fatigue.
+
+v2.7.4
+- Check-in page: removed the top explanatory paragraph; the top summary is merged into one line “Today X/Y · Streak N days”.
+- My-page tool-card subtitles shortened; the Backup center summary becomes one line “Auto backup on · keep N · latest …”.
+- Growth bubbles no longer append a personality suffix and the duplicate sheep state line on the countdown page is removed; the Home focus card keeps the state line.
+
+v2.7.3
+- Growth page header has a new More menu, grouping rename, personality change, growth export and JSON restore; the report and interaction buttons stay visible for a cleaner page.
+- The My page has a new Backup center summary card; detailed backup actions (export/import/encrypted/automatic/merge/undo) are grouped into one entry to reduce button density.
+- The Little Sheep widget is now 3×2 wide so the avatar, name, level, title, focus, streak and personality are less cramped than in 2×2.
+- Larger fonts for collection filters/conditions/status, a larger tap area for history Copy, and an empty-state hint when the collection filter matches nothing.
+- Seasonal particles are skipped when Animation level is Off, reducing visual load.
+
+v2.7.2
+- The collection filter now rebuilds only the list, not the scene/bubbles/page, keeping scroll position stable.
+- Unread letters: focus/plan/check-in events save an unread letter; the Me tab shows an unread dot, and opening My shows the unread letter first and clears the dot.
+- Merge import offers duplicate strategy: skip duplicates (keep local, default) or append duplicates; preview and a rollback point remain.
+- The data-backup area directly shows auto-backup on/off, retention and latest backup time; the manager dialog still restores, toggles, changes retention and cleans.
+- Personality chooser now explains each option’s effect.
+- Growth JSON restore: a new “Restore growth from JSON” option previews name/personality/event count, merges events, skips duplicates and creates a rollback point first.
+
+v2.7.1
+- Merge import improvements: shows a backup preview before merging; duplicate plans/check-ins/templates/future events keep the local copy; proof attachments are merged when possible; a rollback point is still kept before merging.
+- Auto backup management: a new “Manage automatic backups” entry can restore any listed backup, toggle automatic backup, change retention (3/7/14/30) and clean old backups.
+- Companion letter reach: on focus end the letter is saved as unread and shown in the end notification; the My page prefers the unread letter so it is not missed.
+- Consistency: title/personality now also appear in the widget and growth share card; the sheep’s focus state appears in the full-screen countdown page.
+- Quantity target sync: editing a repeating check-in target also updates today’s and future unfinished instances while preserving progress.
+- Growth export: choose plain text, JSON or CSV; JSON includes collection/title conditions/milestones, CSV includes the full growth event ledger.
+- Collection enhancements: filter All/Unlocked/Locked, show each badge’s condition and rarity, and tap a title to see all titles and their conditions.
+
+v2.7.0
+- Little Sheep personality: choose Calm, Lively, Foodie or Sleepy; it affects bubble tone, autonomous behaviour weights and pet/feed reactions, without changing appearance.
+- Post-focus companion letter: after a focus, plan or check-in, the My-page growth card shows a short letter from the sheep below the XP notice.
+- Growth titles: titles such as “Just Arrived”, “Focus Rising Star”, “Dawn Shepherd”, “Long-Distance Runner” and “Meadow Watcher” are earned from real growth data; record-only, no appearance changes.
+- Sheep state during focus: the Home focus card shows what the sheep is doing (grazing, lying down, dozing, waiting for you).
+- More interactions: the growth detail page adds “Brush” and “Play ball” buttons with animations, bubbles, sound and haptics, each with a daily limit.
+- Export growth data: a new “Export growth data” button at the bottom of the growth page shares name, personality, title, level, XP, focus/plans/check-ins, collection, diary and recent growth as local text.
+
+(Growth memory book is intentionally not included, per the user.)
+
+v2.6.5
+- Accessibility/font scaling hardening: the parent-category spinner now has a content description; the UI audit also rejects fixed-height text controls that could clip under large font sizes.
+
+v2.6.4
+- Check-in quantity targets: the add/edit check-in form has an optional “Target count” (1–999, default 1). Today’s check-in row shows progress such as “Check-in 1/8” and increments on tap, completes automatically at the target, and still supports proof viewing/adding afterwards. Database upgraded to 16 with automatic migration.
+- Carry over to tomorrow: long-press a today plan or check-in and choose “Move to tomorrow”; the original date is kept in carried_from, and unfinished items only can be carried.
+- Lock service disconnect warning: during a locked focus session, returning to the app warns if the accessibility service is disconnected.
+- The About pending list now removes quantity targets and carry-over.
+
+v2.6.3
+- Merge import: keep current settings and append categories, plan/check-in history, focus sessions, future events and growth records from a backup; a rollback point is kept before merging. Proof attachments are not merged.
+- Batch history editing: select multiple history records and mark them done/not done; copy, delete and the 10-second undo remain.
+- The About pending list now removes merge import and batch history editing.
+
+v2.6.2
+- Rounded menus everywhere: spinners that still used the system square dropdown (category management, repeat rules) now use StyledSpinner and open the app’s unified rounded selection dialog.
+- The UI audit now rejects plain Spinner usage so future pages cannot reintroduce square dropdowns.
+
+v2.6.1
+- Category hierarchy: plan categories support a parent category, so you can create groups and subcategories. Lists and category dropdowns in plans, check-ins, history and quick focus show “parent / child”, and a group with children cannot be deleted directly. Database upgraded to 15 with automatic migration from older databases.
+- Copy history record: the history list now has “Copy”, which copies a plan or check-in record to today.
+- The About feature list now includes category hierarchy and history copy; quantity targets, carry-over, batch editing and merged backup import remain listed as pending.
+
+v2.6.0
+- Local automatic backups: one backup is saved on first launch each day and the latest 7 are kept; “My → Data backup” lets you back up now and restore the latest automatic backup.
+- Restore preview and rollback: before restoring an automatic backup you see its time, version and record counts. Manual import, encrypted import and automatic-backup restore all keep a rollback point; use “Undo last import” to return to it.
+- Automatic backups and rollback files stay on the device and require no network or storage permission.
+- Coalesced widget refresh: bursts of data changes now cause one widget refresh instead of several, reducing battery use.
+- Offline UI audit: added layout-structure and bilingual-copy checks, and filled in English for automatic backup, empty states and widget labels.
+
+v2.5.1
+- Fix the “My → Data backup” area: the backup block, encrypted backup and birthday row were mistakenly placed in a horizontal container, causing large blank areas and content pushed off-screen in both Chinese and English. They now stack vertically, so export/import, encrypted export/import and birthday settings display correctly.
+- Includes all 2.5.0 fixes (growth page folding, interaction feedback switch, back arrow, dynamic version, widget border, English title fit).
+
+v2.5.0
+- Little Sheep growth page folding: the collection, growth diary and recent growth are collapsed by default; tap a title to expand or collapse with height/opacity animation, reducing page length and jumps.
+- Interaction feedback switch: now a themed Switch with its own animation and clear on/off states; it still respects the animation level and system silent mode.
+- Back button fix: the growth page header now uses the same back-arrow icon as other pages, fixing the glyph arrow style and alignment.
+- About and changelog version: now read from the installed package, so 2.5.0 and later show the current version instead of a hardcoded v2.3.0.
+- Widget border fix: rounded image, veil and inner border are drawn from the same background bitmap, so the image and border no longer mismatch; widgets still adapt to different sizes.
+- English UI fit: the growth report page title is shortened and single-line ellipsized and the Report button is shortened; new English strings are filled in to avoid squeezed titles on narrow screens.
+- Festival background-image work is paused; this release does not include new festival or solar-term backgrounds.
+
+v2.4.8
+- Seasonal sheep scene: four seasons add a gentle tint and drifting particles (cherry petals, fireflies, autumn leaves, snow); the scene label shows season, time of day and weather.
+- More behaviours: two new autonomous actions, hopping happily and looking around; hopping changes the bounce height, looking around turns left and right, and both appear according to weather/time alongside existing actions.
+- Growth collection: the achievements section becomes “Growth collection” with new badges for 10/50 focus hours, 50 plans/check-ins, 7/30-day streaks, Lv.5/Lv.10, first pet/feed and spring/summer/autumn/winter companionship. It is record-only and does not change appearance or the meadow.
+- Interaction sound/haptics: a new “Interaction feedback” switch at the bottom of the growth detail page; when on, petting, feeding and growth rewards play a soft chime and haptic, and when off they stay silent. It also respects Animation level Off and system silent mode.
+
+v2.4.7
+- Little Sheep growth report: a “Report” entry at the top of the growth detail page previews and shares a weekly/monthly growth card (1080×1350) with the sheep’s name and level, XP progress, focus time, completed plans/check-ins, XP gained, active days, growth streak and recent milestones. It uses the existing local image generation and system share flow.
+- Little Sheep home-screen widget: a new 2×2 widget shows the sheep avatar, name, level, today’s focus time and growth streak; tapping it opens the growth detail page. Colors and background follow the current light/dark mode and skin, with no ads.
+- The guide now lists seven widget types including Little Sheep Growth.
+
+v2.4.6
+- Gentle sheep interactions: in the growth scene, tap the sheep to pet it and long-press to feed grass; the first 3 pets and 1 feed each day get actions and bubble feedback, then a gentle message. No currency, no XP loss, no effect on focus data.
+- Data-aware bubbles: consecutive days, all tasks done, long focus, late night and days away now take priority, then fall back to weather/time bubbles.
+- Completion feedback: after finishing focus, a plan or a check-in, returning to Me shows a +XP/level-up chip, a small sheep hop and a matching bubble.
+- Sheep name and growth diary: rename the sheep on the detail page; the new diary lists milestones derived from real events such as first record, level-ups, focus thresholds, plans/check-ins and streaks.
+- Pre-focus note: the start confirmation includes one line from the sheep with its name and the task title; no extra buttons or interruption.
+
+v2.4.5
+- Me page backup area: Data backup and encrypted backup now use a full-width title/description row with a separate, equal-width action row. This fixes clipped buttons and the oversized blank area caused by squeezing the label into a narrow column in English.
+- Me page expand/collapse settings: replaced the block AutoTransition with a frame-by-frame height and alpha animation (expand from 0, collapse from the current height to 0 before hiding; rapid taps continue from the current height), avoiding scroll jumps.
+
+v2.4.4
+- Removed all UI skin and decoration features: decoration entries on Me and the skin page, the decoration picker, seasonal UI skins, and the automatic decoration layer on Home, Lock, Me, the full-screen timer and home-screen widgets. All pages are back to plain backgrounds.
+- Previously saved decoration mode/theme preferences no longer take effect; backgrounds, themes, focus, plans, check-ins, backups and other features are unaffected.
+
+v2.4.3
+- A "Decoration skin" entry is now at the top of Me without expanding all settings. The skin page has a new "UI skins" card row above Accent colors (Festival UI plus four seasonal cards with live previews; tap a season card to apply it directly).
+- The decoration picker now uses preview cards; manual themes are grouped into Festival / Solar terms / Seasons, with four new big-pixel seasonal skins (Sakura spring, Lotus summer, Maple autumn, Plum-snow winter).
+- Follow-festival decoration now uses the same gate as the background: if festival/solar-term auto-switch is off, or a background was chosen manually today, automatic decorations do not show that day. Manual selection and Off still work independently.
+
+v2.4.2
+- New festival decoration settings: Me → Appearance → Festival decorations. Choose Follow festivals / Choose manually / Off; manual mode offers the 9 festivals and 24 solar terms, and can be shown outside festivals.
+- Decoration surfaces: Home, Lock, Me and the full-screen timer. Ordinary pages no longer add decorations automatically; home-screen widgets keep their existing festival decorations.
+- Decorations are independent of the background: changing the background does not turn decorations off, and choosing a decoration does not change the background. Follow festivals follows today's festival or solar term regardless of the background auto-switch setting.
+
+v2.4.1
+- Expand animation: Me → Expand all settings now animates open and closed (off when Animation level is Off); English labels for the toggle are complete.
+- English translations: added the remaining layout strings for Me, empty states, weekly report, .ics, permission self-check, encrypted backup and focus presets, plus the animation-level and encrypted-backup dialogs. All Little Sheep Growth dynamic text and contextual bubbles have English translations.
+- Sleep animation: rebuilt as a lying pose using the original B sheep wool texture, matched to the body colour; removed vertical stripes and colour mismatch. No side legs are drawn; closed eyes, gentle breathing and Zzz remain.
+- Sheep behaviour: actions last longer; less daytime sleep, more and longer sleep at night (sleep may continue at night); no grazing in rain or snow; walking stays in the central meadow and moves slower; stronger weather/time-of-day weighting.
+- Bubbles: new contextual lines for dawn, dusk, late night, rain, snow, completed focus/plan/check-in and long gaps without focus. In the detail scene the bubble is drawn inside the meadow next to the sheep's head with a stepped pixel frame and tail, typewriter reveal and a 28-second rotation; the growth-card bubble moved beside the sheep avatar and uses the same pixel frame and typewriter animation.
+- Weather: sunny/cloudy remains the daily base; rain/snow is less frequent, at most one event per day lasting 30–90 minutes; scene, behaviour weights and weather label update together when it changes.
+
+v2.4.0
+- Added Little Sheep Growth. The growth card at the top of Me replaces the old Today Focus card and opens a detail page showing a close-up B sheep avatar (background follows the real time of day), level, today's focus/task progress, rotating reminder bubble and growth XP. The detail page has a living four-time-of-day × four-weather pixel meadow, level/XP bar, today's progress, growth data, achievements and recent growth records.
+- Living scene: tree-free pixel grassland with animated rain/snow/drifting clouds; the sheep has grazing, sleeping, idle, slow-walk and wool-shake behaviours in both directions, changes preferences with weather and time of day, and walks around the meadow. The scene pauses when the page is not visible; the sheep animation is unaffected by Animation level Off.
+- Growth ledger: completed focus sessions, plans and check-ins are read into an independent idempotent ledger. XP: 1 per 5 focus minutes, 2 per completed plan, 1 per completed check-in. Streak, achievements and recent records are derived from it; original plan/check-in/focus data is never rewritten.
+- Reminder bubbles rotate on entering Me, after a long time without focus and after completing a plan/check-in. Weather is stable per day with seasonal snow, and day periods use an approximate local sunrise/sunset calculation.
+- Me page: Review & statistics moved out of the collapsed settings into a permanent Plan & review card at the top.
+- Database upgraded to 14 with the growth ledger table; growth data is included in normal and encrypted backups, old backups upgrade automatically; added level and v14 migration tests.
+
+v2.3.0
+- My page redesigned: a Today Focus card at the top (today's real focus time, plan/check-in progress, start focus), followed by a Tools card for weekly share image, .ics calendar, permission self-check and focus presets; older settings are collapsed and can be expanded with one tap.
+- Widgets: Today and Combined plan rows now use two lines for scheduled/actual start–end time and focus duration (e.g. 18:02–18:05, 5h32m).
+- Focus flow: custom countdown from 1 to 1440 minutes; Pomodoro (25 focus / 5 short break / 15 long break after 4 rounds, adjustable, manually continued, breaks unlock); end notes, interruption reasons for early end/pause/away, and task switching outside deep lock; Review now shows interruption reasons by period.
+- Reminders: multiple advance reminders for time-range plans (5/10/15/30/60/120 minutes or custom); start-time prompts still ask before starting; snooze 5 minutes and missed-reminder catch-up; automatic reschedule on boot, time/timezone change and app update, with graceful fallback when exact alarms are unavailable.
+- Repeat rules: every N days, selected weekdays, monthly day for plans/check-ins; single-occurrence skip and weekend shift; built-in 2026–2027 China statutory holidays and adjusted workdays with automatic holiday skip; existing repeating plans skip holidays by default after upgrade.
+- Light editing: edit plans/check-ins as "this occurrence only" or "all repeating"; series edits sync this and future unfinished occurrences without changing past history; active focus records cannot be edited.
+- Search and filters: keyword plus category/status/date filters for plan/check-in history; keyword, category, archive status and date range for future countdowns.
+- Focus presets: save category, duration, lock/deep lock, whitelist and ambient sound; choose from the start-confirmation dialog and keep editing, shared by widgets, tile, shortcuts and the preset manager. Widget/shortcut stopwatch starts still open the confirmation first.
+- Notifications and animation: notification controls for pause, resume, end early, extend 5 minutes and live chronometer; animation level follows system "remove animations" and the level dialog has a four-level preview.
+- Backup and migration: password-protected encrypted export/import (password is not stored); normal backup keeps manifest/database validation and rollback, and new data is included via the database/preferences; import still replaces all data, with no automatic backup or merge import.
+- Calendar: manual .ics import/export for time-range plans or future countdowns, no calendar permission; recurring rules export RRULEs where possible (every N days / weekly / monthly; holiday and weekend-shift exceptions are not carried into the calendar), while import takes the first date only (no recurrence expansion).
+- Also: "View all" in the update dialog; permission self-check page (accessibility, overlay, notifications, exact alarms, battery optimization, Shizuku); app shortcuts for start focus/new plan/new countdown; Quick Settings tile for stopwatch focus.
+- Database upgraded to 13, old data preserved; automated logic tests cover repeat rules, encrypted backup, .ics codec and v10→v13 migration.
+
+v2.2.0
+- Added Animation level under Me → Appearance: Off / Smooth / Standard / Elegant. Standard keeps the current animations; Off disables all in-app animations; Smooth keeps only basic fades and tap feedback; Elegant adds staggered entrances, overshoot and stronger ink.
+- On first launch after each version update, the current release notes are shown once.
+
+v2.1.3
+- Today's plan cards now show both the actual focus duration (e.g. 5h32m) and the actual start–end time of stopwatch/countdown plans (e.g. 18:02–18:05); time-range plans keep their scheduled time. Calendar records and plan details show the same start–end time and keep the focus duration.
+
+v2.1.1
+- Today's plan cards in the Plan tab now show time beneath the title as "time · category", matching calendar records; the status and start/done actions remain.
+
+v2.1 正式版
+- Added a standalone Background selector module in Skin with three tabs: Me / Nature / Festival (including solar terms). Compact three-column cards now support the current selection, festival/solar-term filters, and the automatic-switch control. A manually chosen festival or solar-term skin becomes the persistent base background, while automatic festival/solar-term switching still applies on matching days.
+- Added 24 solar-term pixel skins (24 sets in dark and bright versions, 48 images total). They switch automatically on the matching solar-term days from 2026 to 2035, with priority Birthday > Festival > Solar term; home, lock page and widgets also get subtle seasonal decorations.
+- Fixed widget corners: every root container now uses a 24dp rounded glass background and clips its children, so the outer border and photo corners align. All widgets refresh on app launch, package replacement and reboot to clear stale square bitmaps.
+- Added smooth transitions for bottom-page switches, skin category/filter/background/style/accent switches, calendar date switches, and dialog/overlay enter/exit.
+- Unified the calendar add buttons (plan/check-in/future) to the same soft accent background and accent text; only the pressed button switches to a solid accent background with white text.
+
+v2.0.0 Beta
+- Future countdown cards now support long-press delete with a 10-second undo. All long-press delete flows now use a unified fade/collapse card exit and a sliding undo bar, and lists no longer replay their entrance fade after a deletion.
+- Fixed overlapping text in the skin page's top preview: removed the top rectangular preview and kept the three real home-style thumbnails.
+- The launcher icon keeps the original geometric ram and only changes the background to a sea-blue to pine-green gradient.
+- Added Light / Dark / Follow system dark mode across pages, dialogs, controls, charts, the lock page, and widgets. In dark mode the Home center button is a white ram on a dark background, the splash uses a white flying ram, and the ink transitions for lock, full-screen timing, and returning Home use the inverse light ink.
+- The eight white-noise icons on the sound page are now white line icons.
+- Home styles now use neutral names A · Dial / B · Progress / C · Three keys. Style B is a horizontal progress card. Styles no longer copy background and accent colours; the style legend now renders real home previews with the current background and accent.
+- The top of My now groups Review & statistics, Plan categories, Plan history, Batch delete, Data backup, and Birthday; the Appearance card keeps skin & background, dark mode, and warm-start splash.
+- Added birthday settings: month/day required, year optional. Saving creates a yearly birthday future event and reuses an existing birthday event on the same day. When the year is omitted, no age is shown.
+- The calendar is compact by default and shows the selected week; it expands to the full month with about a 220ms height transition, rotating chevron, fading dates, and smooth month changes.
+- All manual start entry points now show a Start confirmation dialog: Home, plan cards, plan details, notification starts, and widgets. The task name, category, mode and duration/time range, lock, and deep lock can be edited for this run only; widgets no longer write those edits back as defaults.
+- Today's plans, today's check-ins, calendar records, repeating plans, and repeating check-ins support long-press delete with confirmation. Single records can be undone within 10 seconds; deleting a repeating template keeps history, and undo restores the template and rebuilds today's pending item.
+- The allowlist shortcut is hidden when not locked, paused, or away. Enabling deep lock also enables normal lock; disabling normal lock also disables deep lock.
+- Nine festival pixel skins: Christmas, Halloween, New Year's Day, Spring Festival, Mid-Autumn Festival, Dragon Boat Festival, Qixi Festival, National Day, and Birthday, each with night and bright variants. They switch automatically on the festival or birthday and restore the next day; a manual background choice wins for that day, and automatic switching can be turned off. Lunar dates for 2026–2035 are built in, with light pixel decorations on Home, the lock page, and widgets.
+- All six widget types support resizing and adapt to small / medium / large. Backgrounds follow the current background or festival skin; custom backgrounds derive a soft texture from the main colour. Widgets adapt to dark mode. Fixed the combined widget load failure caused by plain View dividers.
+- Database upgraded to 9 with old data retained; backup import remains compatible with older versions.
+
+v1.0.0 Stable
+- Named v1.0.0 Stable; all features from v0.11.2 and earlier are retained.
+- Added four real ambient recordings: campfire, wind, distant thunder, and stream. White noise now has 8 sounds; the sound page and all sound menus were expanded. The new recordings are CC0 1.0 works from Freesound, edited into 60-second loops with normalized loudness.
+- Added four natural backgrounds: Starry River, Bamboo Shade, Snow Ridge, and Lavender Field. Natural backgrounds now number 8. The new images are CC0 1.0 / public-domain works from Wikimedia Commons; sources and authors are listed under Author & licenses.
+- Today's check-in rows now also show the repeating check-in streak.
+- Me → About now includes an Update log covering every release from 0.5.0 to v1.0.0 Stable.
+- All v0.11.x fixes and additions remain.
+
+v0.11.2 Update
+- Removed the white solid title-bar fills from Add plan, App allowlist, Batch delete, Categories, Add check-in, Check-in details, and Emergency end. Headers are transparent, so the skin background now continues behind them; titles, back buttons, and content are unchanged.
+
+v0.11.1 Update
+- The future countdown main hero is about half its previous height (about 164dp), with a compact cover. Note and date stay on one line; the category / pinned / home-main / anniversary labels lost their background fills and became plain text. Type colors remain in list and home labels.
+- Auto-allow now covers every app without a launcher entry and core System UI / permission components, including miui.systemui.plugin. Ordinary system apps with launcher icons, such as system browsers and video apps, still follow the allowlist.
+- Repeating check-ins show Kept going N days. A per-task Restart the count after a break switch defaults on; when off, the count becomes cumulative completed days. Weekends do not break weekday tasks. The count appears on task cards, in the widget, and in today's check-in rows. Database upgraded to 8.
+
+v0.11.0 Update
+- Pause is manual: up to two pauses per day for non-deep-lock sessions; pausing unlocks apps and freezes the timer.
+- Step away is unlimited for eligible 30-minute-plus tasks, persists across days and restarts, and freezes timers. Countdown and scheduled end times extend when resumed.
+- The notification, widgets, and full-screen page can resume a paused or away session. Returning to Home from the full-screen timer plays a reverse ink-fluid animation.
+- Keeps the earlier future-countdown and lock-setting changes.
+
+v0.10.2 Update
+- Future events without a custom cover use the current skin's default cover in the home card, future page, list, and editor. Chosen album covers stay unchanged.
+- Type colors remain on type labels and text.
+
+v0.10.1 Update
+- While a lock-enabled session is running, locking the focus settings; the exit-cool-down switch and allowlist editing are disabled until the session ends.
+- Applies to running, paused, and away sessions; non-lock sessions are unaffected.
+
+v0.10.0 Update
+- Future countdown 2.0: full-screen editor, title, note, date, optional time, recurrence, type, cover, reminders, pinned, home main event, and archive.
+- Yearly, monthly, and weekly recurrence; birthdays show age, anniversaries show years; month-end and leap-day handling.
+- Per-event reminders for 7/3/1 days and the day; all-day events at 09:00; recurring events continue; notifications open the event.
+- Home, widgets, and calendar use the same next-occurrence rules; pinning no longer takes over the home slot; covers are saved locally and in backups.
+- Also keeps auto-allow, return-to-home timing, and Shizuku auto-restore.
+
+v0.9.7 Update
+- Added the Auto-allow system components switch under Me → Lock permission. It defaults on and auto-allows system services without launcher icons.
+- Turning it off shows a warning; hidden components can be added manually through Show system components. Base system allow rules stay unchanged.
+
+v0.9.6 Update
+- Added Return to Home on the full-screen timeout page. The timer continues and the session does not end; the normal end flow is unchanged.
+
+v0.9.5 Update
+- Added the Hot-start splash switch under Me → Appearance & review. Turning it off skips the splash for background launches; cold starts still play it.
+- The Exit cool-down switch now lives only under Me → Focus settings; the full-screen and lock pages no longer show it.
+
+v0.9.4 Update
+- Added optional Shizuku auto-restore for the accessibility service, with one-time authorization. Opening Shoujie restores the service if the system revoked it, without touching other services.
+- Requires Android 8.0+ and Shizuku. Without it, manual system settings still work.
+
+v0.9.3 Update
+- The splash plays every time Shoujie is opened from the launcher, including from the background. If another tab was open, it first returns to Home; the animation and skip behavior are unchanged.
+- Notification, reminder, and widget launches do not play it; switching from another app, recent apps, or internal tabs does not trigger it.
+
+v0.9.2 Update
+- Removed the lone decorative opening quotation mark from the home quote and the isolated quote mark on the lock page. Balanced quotes and source names remain.
+- Keeps the transition, deep-lock, language, and backup features.
+
+v0.9.1 Update
+- Fixed the missing ink transition when returning from the lock overlay; the overlay closes before the timer page starts, with a screenshot fallback.
+- Made the deep-lock switch visible in the home task settings, Add plan, and widget quick-start confirmation. Deep lock still disallows pause and step-away; emergency end keeps the cool-down.
+- Added Chinese / English switching and local backup / import. Backups include plans, check-ins, focus history, categories, preferences, custom backgrounds, and proof attachments. Import validates before overwriting and rolls back on failure.
+
+v0.9.0 Update
+- Long tasks of 30 minutes or more support stepping away: the timer freezes, locking is released, and the session can resume. Deep lock still does not support it.
+- Expanded quotes to 215 in Chinese and English, with a shuffle bag to avoid consecutive repeats.
+- The home lock slider now says Lock / Don't lock; changes no longer rebuild the whole timer module.
+
+v0.8.2 Fix
+- Fixed flashes when starting a session or returning from the lock overlay to the timer: transparent timer window, disabled system transitions, screenshot fallback, and delayed removal of the lock overlay.
+- The home page no longer immediately redraws its active card before entering the timer. Quotation count grew to 47.
+- Tapping the already-selected tab or returning to today in the calendar no longer rebuilds the page.
+
+v0.8.1 Fix
+- Fixed the selected calendar date's rounded background sinking and its bottom corners being covered after plan, check-in, or future markers were added. The date cell now has a fixed height with layered content.
+
+v0.8.0 Update
+- Added the cold-start splash: two horns and a face fly in, form the ram head, drop into the center nav button, and reveal Home through an ink drop.
+- Added three center ink-drop transitions: lock page, full-screen timer, and return from the lock page to the timer.
+- Replaced the lock switch with a slider on the home task chip, task settings, Add plan, and widget quick-start confirmation.
+- Added the Author & licenses section, the in-app Guide and first-run tip, and the permanent-free / no-commercial-use notice.
+- Keeps six widgets, calendar integration, assistant auto-allow, and manual return.
+
+v0.7.0 Update
+- Added six home-screen widgets: Quick timer, Date countdown, Today's plan · check-in, Current focus, Future list, and Shoujie combined.
+- Calendar can create plan, check-in, and future items for the selected date and shows future-event markers.
+- Press and hold a date to create a plan; plan and check-in rows open their detail pages.
+- The lock page no longer shows the exit-cool-down switch; the home lock slider is now a compact pill.
+- Keeps the v0.6.4 assistant auto-allow and manual return fixes.
+
+v0.6.4 Fix
+- Stopped mis-blocking Redmi / Xiaomi assistants (smart assistant, XiaoAi, minus-one screen) by auto-allowing the relevant system assistant packages.
+- Also reads the system's default assistant and auto-allows it. The allowlist picker now has Show system components and shows package names; Help on the lock page shows the blocked package.
+
+v0.6.3 Fix
+- The lock page no longer returns after 2 seconds; it stays until you tap Return to timing, press Home, or the session ends.
+- Returning to the desktop no longer pulls you back. Only non-allowlisted normal apps are intercepted; desktop, settings, phone, and System UI remain available.
+- Multiple lock/timer pages no longer stack; timer and home intents reuse a single instance.
+
+v0.6.2 Update
+- Unified all dialogs to the Shoujie rounded-glass style, removing system AlertDialog, white dropdowns, and system date/time pickers.
+- Added rounded calendar and two-column time wheels; input fields, switches, buttons, and lists follow the current skin and accent.
+
+v0.6.1 Fix
+- Fixed the home timer text being clipped to its top half and overlapping the subtitle on some devices.
+- Timer digits now measure text explicitly, shrink when needed, and keep a minimum height. The Start button uses the same measurement.
+
+v0.6.0 Update
+- Added three home styles: A Qinglan (center disc), B Mulin (ring), C Warm Sand (three buttons); backgrounds and accent colors remain independently selectable.
+- Skin system: 4 natural backgrounds, 6 accent colors, custom photo backgrounds, lock-screen sync, automatic light/dark text.
+- Added the Future countdown page; the check-in tab became a bottom tab; the lock page was redesigned.
+- Bottom navigation centers on the ram button; stats moved under Me → Appearance & review; database upgraded to v5.
+
+v0.5.0 Existing
+- Home stopwatch, countdown, and scheduled-range modes; calendar with recorded-day dots; check-ins with text, image, or video proof and cumulative/streak counts.
+- Daily quote, quick actions, today's check-ins and plans, and notification-only scheduled-plan prompts.
+
+Earlier versions (before v0.5.0)
+- Scheduled and recurring plans, categories, and notification prompts; global app allowlist with quick open; pause, emergency end, permanent history, and batch delete.
+- Accessibility overlay locking, light calm backgrounds, real rain / forest / cafe / wave recordings, and uncompressed 4-byte-aligned resources.arsc.

@@ -1,0 +1,77 @@
+name: Android CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      ANDROID_SDK: C:\Android\android-sdk
+      SHOUJIE_KEYSTORE: ${{ github.workspace }}/build/ci-keystore.jks
+      SHOUJIE_KEY_ALIAS: shoujie-ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Make Python available to Git Bash scripts
+        shell: bash
+        run: echo "PYTHON=$(command -v python)" >> "$GITHUB_ENV"
+
+      - name: Ensure Android platform 33 and build-tools 35
+        shell: bash
+        run: |
+          SDK="/c/Android/android-sdk"
+          if [ ! -f "$SDK/platforms/android-33/android.jar" ] || [ ! -f "$SDK/build-tools/35.0.0/aapt2.exe" ]; then
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager.bat" "platforms;android-33" "build-tools;35.0.0"
+          fi
+
+      - name: Create a throwaway CI signing key (never the release key)
+        shell: bash
+        run: |
+          mkdir -p build
+          PASS="ci-$(openssl rand -hex 24)"
+          echo "::add-mask::$PASS"
+          echo "SHOUJIE_KEY_PASS=$PASS" >> "$GITHUB_ENV"
+          keytool -genkeypair -keystore "$SHOUJIE_KEYSTORE" -storetype PKCS12 \
+            -alias "$SHOUJIE_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 2 \
+            -dname "CN=Shoujie CI, O=Shoujie" -storepass "$PASS" -keypass "$PASS" -noprompt
+
+      - name: Build unsigned source with the CI key
+        shell: bash
+        run: bash ./build.sh
+
+      - name: Run logic, release-tool, and UI audits
+        shell: bash
+        run: bash ./tests/run-logic-tests.sh
+
+      - name: Generate a local CI manifest
+        shell: bash
+        run: python tools/release_github.py --manifest-only
+
+      - name: Upload CI APK and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: shoujie-ci-${{ github.sha }}
+          path: |
+            dist/shoujie-*.apk
+            dist/latest.json
+          retention-days: 7
+          if-no-files-found: error

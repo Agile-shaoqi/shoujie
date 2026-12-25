@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_glass" android:clipToOutline="true">
+    <ImageView android:id="@+id/widget_growth_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" />
+    <LinearLayout android:id="@+id/widget_growth_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="10dp">
+        <TextView android:id="@+id/widget_growth_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="小羊成长" android:textColor="@color/widget_muted" android:textSize="10.5sp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:id="@+id/widget_growth_avatar" android:layout_width="54dp" android:layout_height="54dp" android:contentDescription="小羊头像" android:scaleType="centerCrop" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginLeft="8dp" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/widget_growth_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="小羊" android:textColor="@color/widget_ink" android:textSize="15sp" android:textStyle="bold" />
+                <TextView android:id="@+id/widget_growth_level" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:text="Lv.1" android:textColor="@color/widget_muted" android:textSize="11sp" />
+                <TextView android:id="@+id/widget_growth_focus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:ellipsize="end" android:maxLines="1" android:text="今日专注 0 分钟" android:textColor="@color/widget_ink" android:textSize="11.5sp" />
+                <TextView android:id="@+id/widget_growth_streak" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:ellipsize="end" android:maxLines="1" android:text="连续成长 0 天" android:textColor="@color/widget_muted" android:textSize="10.5sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

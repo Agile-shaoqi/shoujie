@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_start_focus">Start focus</string>
+    <string name="shortcut_new_plan">New plan</string>
+    <string name="shortcut_new_future">New countdown</string>
+    <string name="shortcut_new_checkin">New check-in</string>
+    <string name="shortcut_growth">Little Sheep</string>
+</resources>

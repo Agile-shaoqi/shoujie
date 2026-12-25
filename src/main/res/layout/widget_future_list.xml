@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_glass" android:clipToOutline="true">
+    <ImageView android:id="@+id/widget_fl_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" />
+    <LinearLayout android:id="@+id/widget_fl_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/widget_fl_label" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="未来倒计时" android:textColor="@color/widget_muted" android:textSize="11sp" />
+            <TextView android:id="@+id/widget_fl_all" style="@style/WidgetSmallButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/widget_btn_soft" android:minHeight="0dp" android:paddingLeft="7dp" android:paddingTop="3dp" android:paddingRight="7dp" android:paddingBottom="3dp" android:text="全部" android:textColor="@color/widget_ink" android:textSize="10sp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/widget_fl_row_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone">
+            <TextView android:id="@+id/widget_fl_title_1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:textColor="@color/widget_ink" android:textSize="12.5sp" />
+            <TextView android:id="@+id/widget_fl_days_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="6dp" android:textColor="@color/widget_muted" android:textSize="11sp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/widget_fl_row_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone">
+            <TextView android:id="@+id/widget_fl_title_2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:textColor="@color/widget_ink" android:textSize="12.5sp" />
+            <TextView android:id="@+id/widget_fl_days_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="6dp" android:textColor="@color/widget_muted" android:textSize="11sp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/widget_fl_row_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone">
+            <TextView android:id="@+id/widget_fl_title_3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:textColor="@color/widget_ink" android:textSize="12.5sp" />
+            <TextView android:id="@+id/widget_fl_days_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="6dp" android:textColor="@color/widget_muted" android:textSize="11sp" />
+        </LinearLayout>
+        <TextView android:id="@+id/widget_fl_empty" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="5dp" android:layout_weight="1" android:gravity="center" android:text="还没有未来倒计时\n点这里添加一件期待的事" android:textColor="@color/widget_ink" android:textSize="12sp" android:visibility="gone" />
+    </LinearLayout>
+</FrameLayout>

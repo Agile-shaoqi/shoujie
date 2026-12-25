@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">守界</string>
+    <string name="accessibility_desc">守界使用无障碍服务识别当前打开的应用，在你专注期间拦截非白名单应用。只读取当前窗口所属的应用包名，不读取或保存页面内容。</string>
+    <string name="accessibility_service_label">守界专注守护</string>
+    <string name="prompt_time_mode">计时方式</string>
+    <string name="prompt_category">分类</string>
+    <string name="prompt_repeat">重复</string>
+    <string name="prompt_lock_mode">锁机方式</string>
+    <string name="prompt_reason">原因</string>
+    <string name="prompt_date_range">时间范围</string>
+    <string name="prompt_status">状态</string>
+    <string name="widget_quick_timer_label">快捷计时</string>
+    <string name="widget_countdown_label">日期倒计时</string>
+    <string name="widget_today_label">今日计划 · 打卡</string>
+    <string name="widget_focus_label">当前专注</string>
+    <string name="widget_future_label">未来列表</string>
+    <string name="widget_combined_label">守界组合</string>
+    <string name="widget_quick_timer_desc">正计时、5/25/45 分钟倒计时，开始前确认任务和锁机</string>
+    <string name="widget_countdown_desc">显示下一件期待的事，还有多少天</string>
+    <string name="widget_today_desc">今天的计划、打卡和完成按钮</string>
+    <string name="widget_focus_desc">当前专注状态、暂停、继续和结束</string>
+    <string name="widget_future_desc">接下来三件未来倒计时</string>
+    <string name="widget_combined_desc">计时、未来倒计时、今日计划与打卡的组合</string>
+    <string name="widget_growth_label">小羊成长</string>
+    <string name="widget_growth_desc">小羊头像、等级、今日专注和连续成长</string>
+    <string name="shortcut_start_focus">开始专注</string>
+    <string name="shortcut_new_plan">新建计划</string>
+    <string name="shortcut_new_future">新建倒计时</string>
+    <string name="shortcut_new_checkin">新建打卡</string>
+    <string name="shortcut_growth">小羊成长</string>
+    <string name="quick_tile_label">守界正计时</string>
+</resources>
