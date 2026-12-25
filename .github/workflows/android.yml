@@ -40,7 +40,9 @@ jobs:
         run: |
           SDK="/c/Android/android-sdk"
           if [ ! -f "$SDK/platforms/android-33/android.jar" ] || [ ! -f "$SDK/build-tools/35.0.0/aapt2.exe" ]; then
-            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager.bat" "platforms;android-33" "build-tools;35.0.0"
+            # A fixed-size "yes" input avoids SIGPIPE (exit 141) from `yes`
+            # when pipefail is enabled and sdkmanager has read all it needs.
+            printf '%s\n' y y y y y y y y y y y y | "$SDK/cmdline-tools/latest/bin/sdkmanager.bat" "platforms;android-33" "build-tools;35.0.0"
           fi
 
       - name: Create a throwaway CI signing key (never the release key)
