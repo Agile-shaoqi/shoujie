@@ -14,7 +14,6 @@ import android.widget.TextView;
 public class SheepVoiceView extends LinearLayout {
     private final TextView caption;
     private final TextView body;
-    private final TextView quote;
 
     public SheepVoiceView(Context context) {
         this(context, null);
@@ -32,20 +31,11 @@ public class SheepVoiceView extends LinearLayout {
         header.setOrientation(HORIZONTAL);
         header.setGravity(android.view.Gravity.CENTER_VERTICAL);
 
-        quote = new TextView(context);
-        quote.setText("“");
-        quote.setTextSize(24);
-        quote.setTypeface(Typeface.DEFAULT_BOLD);
-        quote.setIncludeFontPadding(false);
-        header.addView(quote, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
-
         caption = new TextView(context);
         caption.setText(Lang.t("小羊轻声说"));
         caption.setTextSize(12);
         caption.setTypeface(Typeface.DEFAULT_BOLD);
-        LayoutParams clp = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-        clp.leftMargin = Util.dp(context, 2);
-        header.addView(caption, clp);
+        header.addView(caption, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
 
         addView(header, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
 
@@ -68,7 +58,6 @@ public class SheepVoiceView extends LinearLayout {
         int fill = Skin.withAlpha(p.accentSoft, p.dark ? 0xE0 : 0xEB);
         int border = Skin.withAlpha(p.accent, p.dark ? 0x70 : 0x60);
         setBackground(Ui.roundRect(fill, Util.dp(getContext(), 16), border, Util.dp(getContext(), 1)));
-        quote.setTextColor(p.accent);
         caption.setTextColor(p.accentDark);
         body.setTextColor(p.ink);
     }

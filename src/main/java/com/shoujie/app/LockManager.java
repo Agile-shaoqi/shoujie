@@ -641,9 +641,11 @@ public final class LockManager {
         PendingIntent skipPi = PendingIntent.getBroadcast(c, requestBase + 1, skip, flags);
 
         Notification.Builder b = builder(c);
+        String startTitle = missed
+                ? String.format(Lang.t("错过提醒：现在开始%s吗？"), o.title)
+                : String.format(Lang.t("现在开始%s吗？"), o.title);
         b.setSmallIcon(android.R.drawable.ic_lock_lock)
-                .setContentTitle((missed ? Lang.t("错过提醒：现在开始「") : Lang.t("现在开始「"))
-                        + o.title + Lang.t("」吗？"))
+                .setContentTitle(startTitle)
                 .setContentText(missed
                         ? Lang.t("计划时间已到，仍在计划时段内。不会自动锁机，由你决定是否开始。")
                         : Lang.t("计划时间到了。不会自动锁机，由你决定是否开始。"))

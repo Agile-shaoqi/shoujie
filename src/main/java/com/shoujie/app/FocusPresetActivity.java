@@ -194,7 +194,7 @@ public class FocusPresetActivity extends ShoujieActivity {
         if (preset == null) return;
         new AppDialog.Builder(this)
                 .setTitle(Lang.t("删除预设"))
-                .setMessage(Lang.t("确定删除“") + preset.name + Lang.t("”？删除后不影响已经进行的专注。"))
+                .setMessage(String.format(Lang.t("确定删除%s？删除后不影响已经进行的专注。"), preset.name))
                 .setNegativeButton(Lang.t("取消"), null)
                 .setNeutralButton(Lang.t("删除"), (dialog, which) -> {
                     if (FocusPresetStore.delete(this, preset.id)) {

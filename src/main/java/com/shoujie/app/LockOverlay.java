@@ -246,7 +246,7 @@ public final class LockOverlay {
     }
 
     private void bindSession(Db.Session s) {
-        titleView.setText(Lang.t("已拦截「") + blockedLabel + "」");
+        titleView.setText(String.format(Lang.t("已拦截 %s"), blockedLabel));
         taskView.setText(Lang.t("正在专注  ·  ") + s.title);
         messageView.setText(blockedLabel + Lang.t(" 尚未加入本次白名单，已被拦截。\n")
                 + Lang.t("请点下方「白名单」打开允许的应用；\n")
@@ -373,7 +373,7 @@ public final class LockOverlay {
     private void showHelpPanel() {
         showPanel(Lang.t("帮助"),
                 Lang.t("桌面、通知栏、最近任务和系统界面不会被拦截。\n")
-                        + Lang.t("当前被拦截的是「") + blockedLabel + "」。\n"
+                        + String.format(Lang.t("当前被拦截的是 %s。\n"), blockedLabel)
                         + Lang.t("拦截页会一直保留，点「回到计时」才返回全屏计时；\n")
                         + Lang.t("也可以直接按 Home 回桌面，不会自动拉回。\n")
                         + Lang.t("被拦截包名：") + blockedPackage + "\n"

@@ -153,7 +153,6 @@ public final class Lang {
         ZH_EN.put("5 分钟后再次提醒", "Remind again in 5 minutes");
         ZH_EN.put("Agile_少柒", "Agile_少柒");
         ZH_EN.put("Shizuku 自动恢复已开启", "Shizuku auto-restore is on");
-        ZH_EN.put("”？删除后不影响已经进行的专注。", "\"? Deleting it does not affect an ongoing focus.");
         ZH_EN.put("。可以记录一条备注（可选），稍后也能在复盘里补填。", ". You can add a note (optional); it can also be filled in later in Review.");
         ZH_EN.put("上次检查：", "Last check: ");
         ZH_EN.put("不能把日期改到已经过去的日子。", "The date cannot be in the past.");
@@ -302,7 +301,7 @@ public final class Lang {
         ZH_EN.put("短休", "Short break");
         ZH_EN.put("短休中：", "Short break: ");
         ZH_EN.put("短休时长（分钟）", "Short break duration (minutes)");
-        ZH_EN.put("确定删除“", "Delete “");
+        ZH_EN.put("确定删除%s？删除后不影响已经进行的专注。", "Delete %s? Deleting it does not affect an ongoing focus.");
         ZH_EN.put("稍后 5 分钟", "In 5 min");
         ZH_EN.put("第 ", "Round ");
         ZH_EN.put("筛选中", "Filtering");
@@ -360,7 +359,7 @@ public final class Lang {
         ZH_EN.put("重复开始日期", "Repeat start date");
         ZH_EN.put("重复规则会用于之后的实例；单次跳过可在详情里设置。", "The repeat rule applies to future instances; skip a single one in its detail page.");
         ZH_EN.put("锁机已解除 · 休息结束会提醒你", "Lock released · we'll remind you when the break ends");
-        ZH_EN.put("错过提醒：现在开始「", "Missed reminder: start now “");
+        ZH_EN.put("错过提醒：现在开始%s吗？", "Missed reminder: start %s now?");
         ZH_EN.put("长休", "Long break");
         ZH_EN.put("长休中：", "Long break: ");
         ZH_EN.put("长休时长（分钟）", "Long break duration (minutes)");
@@ -1292,7 +1291,6 @@ public final class Lang {
         ZH_EN.put("《论语》", "\"The Analects\"");
         ZH_EN.put("《诗经》", "Book of Songs");
         ZH_EN.put("《长歌行》", "\"Long Song Xing\"");
-        ZH_EN.put("」吗？", "\"?\"");
         ZH_EN.put("一", "Mon");
         ZH_EN.put("一万年太久，只争朝夕。", "Ten thousand years is too long, just seize the day.");
         ZH_EN.put("一次只做一件事。", "Do one thing at a time.");
@@ -1626,7 +1624,7 @@ public final class Lang {
         ZH_EN.put("已开始正计时", "Stopwatch started");
         ZH_EN.put("已恢复。", "Restored.");
         ZH_EN.put("已打卡", "Checked in");
-        ZH_EN.put("已拦截「", "Blocked \"");
+        ZH_EN.put("已拦截 %s", "Blocked: %s");
         ZH_EN.put("已授权", "Granted");
         ZH_EN.put("已提前结束", "Ended early");
         ZH_EN.put("已暂停", "Paused");
@@ -1691,7 +1689,7 @@ public final class Lang {
         ZH_EN.put("当前专注", "Current focus");
         ZH_EN.put("当前专注状态、暂停、继续和结束", "Current focus state, pause, continue and end");
         ZH_EN.put("当前没有暂停中的专注", "There is currently no paused focus");
-        ZH_EN.put("当前被拦截的是「", "What is currently being intercepted is \"");
+        ZH_EN.put("当前被拦截的是 %s。\n", "The blocked app is %s.\n");
         ZH_EN.put("当前预览", "Current preview");
         ZH_EN.put("当前：", "current:");
         ZH_EN.put("待开始", "Pending");
@@ -1947,7 +1945,7 @@ public final class Lang {
         ZH_EN.put("现在不能暂停。", "Cannot pause now.");
         ZH_EN.put("现在不能暂离。", "We can't leave now.");
         ZH_EN.put("现在已有另一个专注在进行。", "Now there is another focus going on.");
-        ZH_EN.put("现在开始「", "Start now \"");
+        ZH_EN.put("现在开始%s吗？", "Start %s now?");
         ZH_EN.put("现在结束会记为提前结束。\n原本还剩 ", "The end will now be recorded as an early end.\nOriginally there was still ");
         ZH_EN.put("生活", "Life");
         ZH_EN.put("电话、短信、全局白名单和本计划额外允许的应用。\n打开后计时会继续。", "Phone calls, text messages, global allowlist, and additional apps allowed under this plan.\nTiming will continue after opening.");

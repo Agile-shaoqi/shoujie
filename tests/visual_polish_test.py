@@ -8,10 +8,85 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "src/main/res"
 NS = "{http://schemas.android.com/apk/res/android}"
+# Curly apostrophes (Today’s, don’t) are punctuation, not decorative quote
+# wrappers, so only paired quote glyphs are audited here.
+QUOTE_PAIRS = (("“", "”"), ("「", "」"), ("『", "』"))
 
 
 def text(rel):
     return (ROOT / rel).read_text(encoding="utf-8")
+
+
+def assert_balanced_quotes(value, where):
+    """Decorative quotes must be complete pairs on the same UI text expression."""
+    for left, right in QUOTE_PAIRS:
+        assert value.count(left) == value.count(right), f"one-sided {left}/{right} quote in {where}: {value[:80]!r}"
+
+
+def java_strings_by_line(source):
+    """Return the visible contents of Java string literals, grouped by source line."""
+    out = {}
+    i = 0
+    line = 1
+    state = "code"
+    buf = []
+    while i < len(source):
+        c = source[i]
+        nxt = source[i + 1] if i + 1 < len(source) else ""
+        if state == "code":
+            if c == "/" and nxt == "/":
+                state = "line_comment"
+                i += 2
+                continue
+            if c == "/" and nxt == "*":
+                state = "block_comment"
+                i += 2
+                continue
+            if c == '"':
+                state = "string"
+                buf = []
+                i += 1
+                continue
+            if c == "'":
+                state = "char"
+            elif c == "\n":
+                line += 1
+        elif state == "line_comment":
+            if c == "\n":
+                state = "code"
+                line += 1
+        elif state == "block_comment":
+            if c == "*" and nxt == "/":
+                state = "code"
+                i += 2
+                continue
+            if c == "\n":
+                line += 1
+        elif state == "char":
+            if c == "\\":
+                i += 2
+                continue
+            if c == "'":
+                state = "code"
+        elif state == "string":
+            if c == "\\":
+                esc = nxt
+                if esc == "u" and i + 5 < len(source):
+                    buf.append(chr(int(source[i + 2:i + 6], 16)))
+                    i += 6
+                    continue
+                buf.append({"n": "\n", "t": "\t", "r": "\r"}.get(esc, esc))
+                i += 2
+                continue
+            if c == '"':
+                out.setdefault(line, []).append("".join(buf))
+                state = "code"
+            else:
+                if c == "\n":
+                    line += 1
+                buf.append(c)
+        i += 1
+    return out
 
 
 def dims():
@@ -148,7 +223,8 @@ def main():
     assert "FoldAnim.cancel(rangeFields)" in add_plan and "FoldAnim.cancel(lockOptions)" in add_plan
     sheep = text("src/main/java/com/shoujie/app/SheepVoiceView.java")
     assert "class SheepVoiceView extends LinearLayout" in sheep
-    assert 'quote.setText("“")' in sheep and 'Lang.t("小羊轻声说")' in sheep
+    assert "Lang.t(\"小羊轻声说\")" in sheep
+    assert "private final TextView quote" not in sheep and 'setText("“")' not in sheep
     assert "SheepVoiceView sheepNote = new SheepVoiceView(activity);" in text(
         "src/main/java/com/shoujie/app/StartConfirmDialog.java")
     assert "SheepVoiceView letterView = meView.findViewById(R.id.growth_letter);" in main_java
@@ -172,6 +248,32 @@ def main():
     for owner in ("App.java", "Skin.java", "Lang.java"):
         assert "ShortcutSync.sync(" in text("src/main/java/com/shoujie/app/" + owner), owner
     checks.append("launcher shortcut icons follow the accent color")
+
+    # A decorative quotation mark is not a standalone label: never render one
+    # side of a quote on its own, and keep paired marks together in one UI line.
+    for java_file in sorted((ROOT / "src/main/java/com/shoujie/app").glob("*.java")):
+        source = java_file.read_text(encoding="utf-8")
+        source_lines = source.splitlines()
+        for line_no, literals in java_strings_by_line(source).items():
+            assert_balanced_quotes("".join(literals), f"{java_file.name}:{line_no}")
+            if java_file.name == "Lang.java" and ("ZH_EN.put(" in source_lines[line_no - 1]
+                                                   or "XML_ZH_EN.put(" in source_lines[line_no - 1]):
+                for literal in literals:
+                    assert literal.count('"') % 2 == 0, f"one-sided straight quote in translation Lang.java:{line_no}: {literal[:80]!r}"
+    for xml_file in sorted((RES / "layout").glob("*.xml")):
+        root = ET.parse(xml_file).getroot()
+        for el in root.iter():
+            for attr in ("text", "contentDescription", "hint"):
+                value = el.attrib.get(NS + attr)
+                if value and not value.startswith("@"):
+                    assert_balanced_quotes(value, f"layout/{xml_file.name}:{el.tag}:{attr}")
+    for values_folder in ("values", "values-night"):
+        for xml_file in sorted((RES / values_folder).glob("*.xml")):
+            root = ET.parse(xml_file).getroot()
+            for el in root.iter():
+                if el.tag in ("string", "item") and el.text:
+                    assert_balanced_quotes(el.text, f"{values_folder}/{xml_file.name}:{el.tag}")
+    checks.append("UI copy contains no one-sided decorative quote glyph")
 
     for line in checks:
         print("  PASS " + line)
