@@ -1175,7 +1175,7 @@ public class MainActivity extends ShoujieActivity {
         b.setImageTintList(ColorStateList.valueOf(p.ink));
         b.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         b.setBackground(Ui.oval(p.topButtonFill, p.topButtonBorder, dp(1)));
-        b.setPadding(dp(9), dp(9), dp(9), dp(9));
+        b.setPadding(dp(11), dp(11), dp(11), dp(11));
         b.setClickable(true);
         b.setFocusable(true);
         b.setElevation(dp(2));
@@ -1203,42 +1203,44 @@ public class MainActivity extends ShoujieActivity {
         header.setGravity(Gravity.CENTER_VERTICAL);
         homeDateView = new TextView(this);
         homeDateView.setTextColor(p.ink);
-        homeDateView.setTextSize(18);
+        homeDateView.setTextSize(17);
         homeDateView.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        homeDateView.setLetterSpacing(0.01f);
         homeDateView.setMaxLines(2);
-        homeDateView.setLineSpacing(dp(1), 1f);
+        homeDateView.setLineSpacing(dp(2), 1f);
         header.addView(homeDateView, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         ImageView sound = homeIconButton(R.drawable.ic_sound, p);
         sound.setContentDescription(Lang.t("白噪音"));
-        LinearLayout.LayoutParams soundLp = new LinearLayout.LayoutParams(dp(42), dp(42));
+        LinearLayout.LayoutParams soundLp = new LinearLayout.LayoutParams(dp(48), dp(48));
         soundLp.rightMargin = dp(8);
         header.addView(sound, soundLp);
         ImageView skin = homeIconButton(R.drawable.ic_shirt, p);
         skin.setContentDescription(Lang.t("皮肤"));
-        header.addView(skin, new LinearLayout.LayoutParams(dp(42), dp(42)));
+        header.addView(skin, new LinearLayout.LayoutParams(dp(48), dp(48)));
         sound.setOnClickListener(v -> startActivity(new Intent(this, SoundActivity.class)));
         skin.setOnClickListener(v -> startActivity(new Intent(this, SkinActivity.class)));
         col.addView(header);
 
         LinearLayout quoteRow = new LinearLayout(this);
         quoteRow.setOrientation(LinearLayout.HORIZONTAL);
-        quoteRow.setPadding(0, dp(9), 0, 0);
+        quoteRow.setPadding(0, dp(12), 0, 0);
         LinearLayout quoteCol = new LinearLayout(this);
         quoteCol.setOrientation(LinearLayout.VERTICAL);
         homeQuoteView = new TextView(this);
-        homeQuoteView.setTypeface(Typeface.SERIF);
-        homeQuoteView.setTextColor(p.ink);
-        homeQuoteView.setTextSize(22);
-        homeQuoteView.setLineSpacing(dp(2), 1.05f);
+        homeQuoteView.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        homeQuoteView.setTextColor(p.soft);
+        homeQuoteView.setTextSize(15);
+        homeQuoteView.setLineSpacing(dp(3), 1.22f);
         quoteCol.addView(homeQuoteView, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         homeQuoteSourceView = new TextView(this);
         homeQuoteSourceView.setTextColor(p.muted);
-        homeQuoteSourceView.setTextSize(11.5f);
+        homeQuoteSourceView.setTextSize(12);
+        homeQuoteSourceView.setLetterSpacing(0.04f);
         LinearLayout.LayoutParams sourceLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        sourceLp.topMargin = dp(3);
+        sourceLp.topMargin = dp(5);
         quoteCol.addView(homeQuoteSourceView, sourceLp);
         quoteRow.addView(quoteCol, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -1601,9 +1603,10 @@ public class MainActivity extends ShoujieActivity {
             time.setTextSize(33);
             time.setLineSpacing(dp(2), 1f);
             time.setText(homeTimeText());
+            Ui.tabularNumbers(time);
         } else {
             time.setText(homeTimeText());
-            Ui.fitTextSize(time, 26, 46, maxWidthPx);
+            Ui.fitTextSize(time, 30, 52, maxWidthPx);
         }
         time.setClickable(true);
         time.setFocusable(true);
@@ -1622,12 +1625,14 @@ public class MainActivity extends ShoujieActivity {
         b.setTextSize(small ? 14 : 15);
         b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setGravity(Gravity.CENTER);
+        b.setLetterSpacing(0.01f);
         GradientDrawable bg = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 new int[]{p.buttonStart, p.buttonEnd});
         bg.setCornerRadius(dp(small ? 22 : 25));
         b.setBackground(bg);
         b.setPadding(dp(22), dp(small ? 10 : 12), dp(22), dp(small ? 10 : 12));
+        b.setMinHeight(dp(48));
         b.setMinWidth(dp(152));
         b.setMaxWidth(dp(238));
         b.setMaxLines(1);

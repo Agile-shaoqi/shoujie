@@ -21,13 +21,11 @@
             android:orientation="horizontal">
 
             <TextView
+                style="@style/PageTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="打卡"
-                android:textColor="@color/ink"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:text="打卡" />
 
             <TextView
                 android:id="@+id/checkin_add"

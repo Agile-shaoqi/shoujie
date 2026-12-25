@@ -28,4 +28,7 @@
     <color name="chart_6">#D98DA8</color>
     <color name="chart_7">#7FB56D</color>
     <color name="chart_8">#7C8F9E</color>
+    <color name="ripple">#332F6F5E</color>
+    <color name="ripple_on_accent">#40FFFFFF</color>
+    <color name="text_soft">#52625D</color>
 </resources>

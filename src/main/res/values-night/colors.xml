@@ -17,4 +17,7 @@
     <color name="glass_white_soft">#12FFFFFF</color>
     <color name="glass_border">#22FFFFFF</color>
     <color name="sound_overlay">#66000000</color>
+    <color name="ripple">#407CC7B6</color>
+    <color name="ripple_on_accent">#40FFFFFF</color>
+    <color name="text_soft">#C9D2CC</color>
 </resources>

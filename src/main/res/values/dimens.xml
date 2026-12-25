@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared spacing and shape tokens. Keep one 4dp rhythm across pages. -->
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_sm">8dp</dimen>
+    <dimen name="space_md">12dp</dimen>
+    <dimen name="space_lg">18dp</dimen>
+    <dimen name="space_xl">24dp</dimen>
+    <dimen name="space_xxl">32dp</dimen>
+
+    <dimen name="page_gutter">18dp</dimen>
+    <dimen name="page_top">18dp</dimen>
+    <dimen name="page_bottom">28dp</dimen>
+    <dimen name="radius_card">24dp</dimen>
+    <dimen name="radius_button">16dp</dimen>
+    <dimen name="radius_input">14dp</dimen>
+    <dimen name="radius_pill">999dp</dimen>
+    <dimen name="touch_min">48dp</dimen>
+</resources>

@@ -1,3 +1,8 @@
+v3.1.4
+- Visual polish: the home screen now gives the timer number visual priority, with lighter quote typography and more legible secondary text in light and dark themes.
+- Unified radii and spacing for buttons, cards and inputs; actions follow a 48dp minimum touch target, with ripple feedback on home controls and list cards.
+- Shared page-title hierarchy and line-icon strokes, tabular timer digits to reduce jitter, and decorative images hidden from screen readers.
+
 v3.1.3
 - The update section on My now shows when the last check ran and its result. Failed checks keep their reason, and manual Check for updates always runs immediately, outside the automatic interval and backoff.
 - Update downloads now show the bytes received, total size, live speed and estimated time left. Cancel aborts the active connection and cleans temporary files; a failed download can be retried directly.

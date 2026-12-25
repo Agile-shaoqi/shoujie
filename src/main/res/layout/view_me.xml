@@ -15,12 +15,10 @@
         android:paddingBottom="28dp">
 
         <TextView
+            style="@style/PageTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="我的"
-            android:textColor="@color/ink"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:text="我的" />
 
         <include layout="@layout/view_me_growth_card" />
 

@@ -8,11 +8,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.util.DisplayMetrics;
@@ -43,6 +45,7 @@ public final class Ui {
 
     public static void bindPressAnimations(View root) {
         if (root == null) return;
+        attachRipple(root);
         if (root.isClickable()
                 && !(root instanceof CompoundButton)
                 && !(root instanceof EditText)
@@ -79,6 +82,35 @@ public final class Ui {
                 bindPressAnimations(group.getChildAt(i));
             }
         }
+    }
+
+    /**
+     * Programmatic cards and buttons use GradientDrawable rather than XML backgrounds.
+     * Wrap those in the same bounded ripple as resource buttons so touch feedback is
+     * consistent across native XML pages, the home screen and created list rows.
+     */
+    private static void attachRipple(View view) {
+        if (Build.VERSION.SDK_INT < 21 || !view.isClickable() || !view.isEnabled()) return;
+        if (view instanceof CompoundButton || view instanceof EditText || view instanceof Spinner) return;
+        Drawable background = view.getBackground();
+        if (!(background instanceof GradientDrawable)) return;
+        Drawable mask = null;
+        if (background.getConstantState() != null) {
+            Drawable copy = background.getConstantState().newDrawable().mutate();
+            if (copy instanceof GradientDrawable) {
+                ((GradientDrawable) copy).setColor(Color.WHITE);
+                mask = copy;
+            }
+        }
+        int accent = Skin.getAccentColor(view.getContext());
+        int rippleColor = Skin.withAlpha(Skin.mixColor(accent, Color.WHITE, 0.30f), 0x38);
+        RippleDrawable ripple = new RippleDrawable(
+                ColorStateList.valueOf(rippleColor), background, mask);
+        view.setBackground(ripple);
+    }
+
+    public static void tabularNumbers(TextView view) {
+        if (view != null) view.setFontFeatureSettings("tnum");
     }
 
     public static void fadeUp(View view, long delay) {
@@ -243,6 +275,7 @@ public final class Ui {
         tv.setSingleLine(true);
         tv.setMaxLines(1);
         tv.setTextScaleX(1f);
+        tabularNumbers(tv);
         int available = maxWidthPx - tv.getPaddingLeft() - tv.getPaddingRight();
         Drawable[] compound = tv.getCompoundDrawables();
         boolean hasCompound = false;
