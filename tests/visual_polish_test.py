@@ -115,27 +115,63 @@ def main():
     checks.append("calendar arrows and dialog chevrons use the accent colour family")
 
     copy_cases = {
-        "view_checkin.xml": ("添加第一项", "点右上角“+ 新建”添加一个。"),
-        "view_plan.xml": ("把重复周期设为", "新建时可以选“每天”或“工作日”。"),
-        "view_calendar.xml": ("点上方按钮，添加计划、打卡或未来倒计时", "这一天还没有计划、打卡或未来倒计时。"),
+        "view_checkin.xml": ("今天还没有打卡项。", "点右上角“+ 新建”"),
+        "view_plan.xml": ("还没有重复计划。", "把重复周期设为"),
+        "view_calendar.xml": ("这一天还没有安排。", "点上方按钮"),
         "view_me.xml": ('android:text="展开全部设置"', "展开全部设置（外观、权限、专注、数据、关于）"),
         "activity_growth.xml": ("摸摸它 · 长按小羊，喂它吃草", "点小羊：摸摸它"),
-        "activity_add_checkin.xml": ("会直接进入添加证明", "保存后如果就是今天"),
+        "activity_add_checkin.xml": ("保存后，如果打卡日期是今天，会直接进入添加证明。", "也可以先返回"),
     }
     for name, (new, old) in copy_cases.items():
         xml = (RES / "layout" / name).read_text(encoding="utf-8")
         assert new in xml, name + " is missing the plain-language copy"
         assert old not in xml, name + " still has the stiff copy"
     focus_java = text("src/main/java/com/shoujie/app/FocusPresetActivity.java")
-    assert "常用配置就会留在这里" in focus_java and "就能把常用配置保存下来" not in focus_java
+    assert "还没有保存的预设。" in focus_java and "开始专注前，在确认框点“保存为预设”即可。" in focus_java
+    assert "常用配置就会留在这里" not in focus_java and "就能把常用配置保存下来" not in focus_java
     assert "轻点展开整月" in main_java
     lang = text("src/main/java/com/shoujie/app/Lang.java")
     for english in ("No check-ins yet today.", "No repeating plans yet.", "Nothing scheduled for this day yet.",
-                    "Show all settings", "Tap the little sheep to pet it", "No saved presets yet.",
-                    "saving opens the proof screen right away", "Tap to expand the month"):
+                    "No time plans for today.", "Show all settings", "Tap the little sheep to pet it",
+                    "No saved presets yet.", "saving opens the proof screen right away",
+                    "Tap to expand the month", "More settings", "Little Sheep whispers"):
         assert english in lang, "missing English copy: " + english
     assert "轻点展开整月" in lang and "收起全部设置" in lang
     checks.append("empty-state and helper copy is plain-language and mapped to English")
+
+    # Follow-up pass: the remaining add-plan folds use the reversible height
+    # animation, and the sheep's pre-start/unread lines get a real speech note.
+    add_plan = text("src/main/java/com/shoujie/app/AddPlanActivity.java")
+    assert "FoldAnim.setExpanded(moreContainer, show, true, 220)" in add_plan
+    assert "FoldAnim.setExpanded(lockOptions" in add_plan
+    assert "moreContainer.setVisibility(show ? View.VISIBLE : View.GONE)" not in add_plan
+    assert "FoldAnim.cancel(rangeFields)" in add_plan and "FoldAnim.cancel(lockOptions)" in add_plan
+    sheep = text("src/main/java/com/shoujie/app/SheepVoiceView.java")
+    assert "class SheepVoiceView extends LinearLayout" in sheep
+    assert 'quote.setText("“")' in sheep and 'Lang.t("小羊轻声说")' in sheep
+    assert "SheepVoiceView sheepNote = new SheepVoiceView(activity);" in text(
+        "src/main/java/com/shoujie/app/StartConfirmDialog.java")
+    assert "SheepVoiceView letterView = meView.findViewById(R.id.growth_letter);" in main_java
+    assert "<com.shoujie.app.SheepVoiceView" in text("src/main/res/layout/view_me_growth_card.xml")
+    checks.append("add-plan folds and the sheep speech note are applied consistently")
+
+    # Repeating check-ins no longer crowd the daily list: one entry opens the manager.
+    checkin_xml = (RES / "layout/view_checkin.xml").read_text(encoding="utf-8")
+    assert 'android:id="@+id/checkin_template_manage"' in checkin_xml
+    assert "checkin_template_list" not in checkin_xml and "buildCheckinTemplateCard" not in main_java
+    assert 'manageTemplates.setText(Lang.t("管理重复打卡项") + " (" + count + ")")' in main_java
+    assert 'showCheckinTemplateManager(db, checkinTemplates)' in main_java
+    checks.append("repeating check-ins are grouped behind one manager entry")
+
+    # Launcher long-press shortcuts follow the chosen accent instead of staying black.
+    shortcut = text("src/main/java/com/shoujie/app/ShortcutSync.java")
+    assert "drawable.setTint(accent)" in shortcut and "manager.setDynamicShortcuts(shortcuts)" in shortcut
+    assert "Lang.t(LABELS[i])" in shortcut
+    for label in ("开始专注", "新建计划", "新建倒计时", "新建打卡", "小羊成长"):
+        assert 'ZH_EN.put("' + label + '"' in lang, "shortcut label has no English mapping: " + label
+    for owner in ("App.java", "Skin.java", "Lang.java"):
+        assert "ShortcutSync.sync(" in text("src/main/java/com/shoujie/app/" + owner), owner
+    checks.append("launcher shortcut icons follow the accent color")
 
     for line in checks:
         print("  PASS " + line)

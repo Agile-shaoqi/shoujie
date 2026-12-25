@@ -465,6 +465,7 @@ public final class Skin {
     public static void setAccentIndex(Context c, int index) {
         if (index < 0 || index >= ACCENT_COLORS.length) index = 0;
         prefs(c).edit().putInt(K_ACCENT, index).apply();
+        ShortcutSync.sync(c);
     }
 
     // ------------------------------------------------------------------ app-wide dark mode
@@ -549,6 +550,7 @@ public final class Skin {
                 .putString("festival_manual_bg_date", "")
                 .apply();
         WidgetSupport.updateAll(c);
+        ShortcutSync.sync(c);
     }
 
     public static File customFile(Context c) {

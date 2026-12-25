@@ -1670,6 +1670,8 @@ public final class Lang {
         ZH_EN.put("开始", "Start");
         ZH_EN.put("开始 ", "Start ");
         ZH_EN.put("开始专注", "Start focus");
+        ZH_EN.put("新建倒计时", "New countdown");
+        ZH_EN.put("新建打卡", "New check-in");
         ZH_EN.put("开始专注：", "Start focus:");
         ZH_EN.put("开始后会留在桌面，小组件显示计时；点组件可进入全屏计时。", "After starting, it will stay on the home screen and the widget will display the timing; click the widget to enter the full-screen timing.");
         ZH_EN.put("开始日期", "start date");
@@ -2851,7 +2853,25 @@ public final class Lang {
         ZH_EN.put("还没有保存的预设。\n开始专注前，在确认框里点“保存为预设”，常用配置就会留在这里。", "No saved presets yet.\nBefore starting a focus session, tap “Save as preset” in the confirmation dialog and your favorite settings will stay here.");
         XML_ZH_EN.put("保存后，如果打卡日期是今天，会直接进入添加证明；也可以先返回，之后在“打卡”页完成打卡。", "If the check-in date is today, saving opens the proof screen right away. You can also go back and complete the check-in later from the Check-in page.");
         ZH_EN.put("保存后，如果打卡日期是今天，会直接进入添加证明；也可以先返回，之后在“打卡”页完成打卡。", "If the check-in date is today, saving opens the proof screen right away. You can also go back and complete the check-in later from the Check-in page.");
+        XML_ZH_EN.put("轻点展开整月", "Tap to expand the month");
         ZH_EN.put("轻点展开整月", "Tap to expand the month");
+        ZH_EN.put("小羊轻声说", "Little Sheep whispers");
+        ZH_EN.put("管理重复打卡项", "Manage repeating check-ins");
+        ZH_EN.put("点击一项可调整重新计时或删除。", "Tap an item to reschedule or delete it.");
+        XML_ZH_EN.put("今天还没有打卡项。", "No check-ins yet today.");
+        ZH_EN.put("今天还没有打卡项。", "No check-ins yet today.");
+        XML_ZH_EN.put("这一天还没有安排。", "Nothing scheduled for this day yet.");
+        ZH_EN.put("这一天还没有安排。", "Nothing scheduled for this day yet.");
+        XML_ZH_EN.put("今天没有时间计划。", "No time plans for today.");
+        ZH_EN.put("今天没有时间计划。", "No time plans for today.");
+        XML_ZH_EN.put("还没有重复计划。", "No repeating plans yet.");
+        ZH_EN.put("还没有重复计划。", "No repeating plans yet.");
+        XML_ZH_EN.put("保存后，如果打卡日期是今天，会直接进入添加证明。", "If the check-in date is today, saving opens the proof screen right away.");
+        ZH_EN.put("保存后，如果打卡日期是今天，会直接进入添加证明。", "If the check-in date is today, saving opens the proof screen right away.");
+        XML_ZH_EN.put("还没有保存的预设。\n开始专注前，在确认框点“保存为预设”即可。", "No saved presets yet.\nBefore starting, tap “Save as preset” in the confirmation dialog.");
+        ZH_EN.put("还没有保存的预设。\n开始专注前，在确认框点“保存为预设”即可。", "No saved presets yet.\nBefore starting, tap “Save as preset” in the confirmation dialog.");
+        XML_ZH_EN.put("更多设置", "More settings");
+        ZH_EN.put("更多设置", "More settings");
 
     }
 
@@ -2886,6 +2906,7 @@ public final class Lang {
         if ("en".equals(code)) e.putString(KEY, "en");
         else e.putString(KEY, "zh");
         e.apply();
+        ShortcutSync.sync(context);
     }
 
     /** 翻译 Java 代码中作为文案的字符串。找不到时返回中文原文。 */

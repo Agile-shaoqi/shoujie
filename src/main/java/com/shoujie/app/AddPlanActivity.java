@@ -74,6 +74,8 @@ public class AddPlanActivity extends ShoujieActivity {
     private int initialRepeatPos;
     private long initialCategoryId = -1L;
     private boolean deepPref;
+    private boolean moreExpanded;
+    private boolean planUiReady;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -199,7 +201,6 @@ public class AddPlanActivity extends ShoujieActivity {
                     ? Lang.t("修改重复规则并同步这条及之后尚未完成的记录；已完成的记录不会改动。")
                     : Lang.t("只修改这一次记录，不影响其它重复记录。"));
             dateLabel.setText(editSeries ? Lang.t("重复开始日期") : Lang.t("这次日期"));
-            moreContainer.setVisibility(View.VISIBLE);
             moreToggle.setText(Lang.t("收起更多设置"));
             moreToggle.setCompoundDrawablesWithIntrinsicBounds(0, 0, R.drawable.ic_chevron_down, 0);
             moreToggle.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.accent)));
@@ -208,6 +209,9 @@ public class AddPlanActivity extends ShoujieActivity {
                 repeatSpinner.setVisibility(View.GONE);
             }
         }
+        moreExpanded = editMode;
+        moreContainer.setVisibility(moreExpanded ? View.VISIBLE : View.GONE);
+        moreContainer.setAlpha(moreExpanded ? 1f : 0f);
         if (editMode && !hasStopwatchMode && Util.TIME_COUNTDOWN.equals(originalTimeType)) {
             durationInput.setText(String.valueOf(Math.max(1, endMin - startMin)));
         }
@@ -223,9 +227,10 @@ public class AddPlanActivity extends ShoujieActivity {
         findViewById(R.id.add_whitelist_pick).setOnClickListener(v -> pickApps());
         saveButton.setOnClickListener(v -> save());
         moreToggle.setOnClickListener(v -> {
-            boolean show = moreContainer.getVisibility() != View.VISIBLE;
-            moreContainer.setVisibility(show ? View.VISIBLE : View.GONE);
-            moreToggle.setText(show ? Lang.t("收起更多设置") : Lang.t("更多设置（日期 / 重复）"));
+            boolean show = !moreExpanded;
+            moreExpanded = show;
+            FoldAnim.setExpanded(moreContainer, show, true, 220);
+            moreToggle.setText(show ? Lang.t("收起更多设置") : Lang.t("更多设置"));
             moreToggle.setCompoundDrawablesWithIntrinsicBounds(0, 0,
                     show ? R.drawable.ic_chevron_down : R.drawable.ic_chevron_right, 0);
             moreToggle.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.accent)));
@@ -322,6 +327,17 @@ public class AddPlanActivity extends ShoujieActivity {
             if (event.getAction() == KeyEvent.ACTION_DOWN) repeatUserAction = true;
             return false;
         });
+        planUiReady = true;
+    }
+
+    @Override
+    protected void onDestroy() {
+        FoldAnim.cancel(moreContainer);
+        FoldAnim.cancel(lockOptions);
+        FoldAnim.cancel(rangeFields);
+        FoldAnim.cancel(countdownFields);
+        FoldAnim.cancel(remindSection);
+        super.onDestroy();
     }
 
     private void openCustomRepeatDialog() {
@@ -358,7 +374,9 @@ public class AddPlanActivity extends ShoujieActivity {
 
     private void updateLockUi() {
         boolean lock = addLockEnabled;
-        lockOptions.setVisibility(lock ? View.VISIBLE : View.GONE);
+        // These options live inside "more"; fold only when that area is actually on screen.
+        FoldAnim.setExpanded(lockOptions, lock,
+                planUiReady && moreExpanded, 190);
         deepOptions.setVisibility(View.VISIBLE);
         if (!lock && deepLockSwitch != null) deepLockSwitch.setChecked(false);
         lockHint.setText(lock
@@ -371,8 +389,8 @@ public class AddPlanActivity extends ShoujieActivity {
         int pos = timeModeSpinner.getSelectedItemPosition();
         boolean stopwatch = hasStopwatchMode && pos == 2;
         boolean countdown = pos == 1;
-        rangeFields.setVisibility(!countdown && !stopwatch ? View.VISIBLE : View.GONE);
-        countdownFields.setVisibility(countdown ? View.VISIBLE : View.GONE);
+        FoldAnim.setExpanded(rangeFields, !countdown && !stopwatch, planUiReady, 190);
+        FoldAnim.setExpanded(countdownFields, countdown, planUiReady, 190);
         if (timeHint != null) {
             timeHint.setText(stopwatch
                     ? Lang.t("正计时不设固定时长，开始后一直计时，直到手动结束。")
@@ -382,7 +400,8 @@ public class AddPlanActivity extends ShoujieActivity {
         }
         if (remindSection != null) {
             // 只有有明确开始时刻的“时间段”计划才支持提前提醒。
-            remindSection.setVisibility(!stopwatch && !countdown ? View.VISIBLE : View.GONE);
+            FoldAnim.setExpanded(remindSection, !stopwatch && !countdown,
+                    planUiReady && moreExpanded, 190);
             updateRemindSummary();
         }
         setRepeatLabels(countdown);

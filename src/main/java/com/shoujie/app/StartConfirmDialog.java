@@ -418,17 +418,19 @@ public final class StartConfirmDialog {
                 Lang.t("不可暂停，暂离不适用"), deepSwitch), deepLp);
         String sheepLine = Growth.preStartLine(activity, titleInput.getText().toString());
         if (sheepLine != null && !sheepLine.isEmpty()) {
-            TextView sheepNote = AppDialog.note(activity, p, sheepLine);
+            SheepVoiceView sheepNote = new SheepVoiceView(activity);
+            sheepNote.setPalette(p);
+            sheepNote.setText(sheepLine);
             LinearLayout.LayoutParams sheepLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            sheepLp.topMargin = Util.dp(activity, 12);
+            sheepLp.topMargin = Util.dp(activity, 14);
             box.addView(sheepNote, sheepLp);
         }
         TextView note = AppDialog.note(activity, p,
                 Lang.t("修改不会覆盖原计划或主页默认设置；其他手动开始入口也会先弹出此确认。"));
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        nlp.topMargin = Util.dp(activity, 12);
+        nlp.topMargin = Util.dp(activity, 10);
         box.addView(note, nlp);
 
         AppDialog dialog = new AppDialog.Builder(activity)

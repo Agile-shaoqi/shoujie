@@ -68,6 +68,7 @@ public class App extends Application {
         // Re-render existing widgets so a new build's rounded background is applied
         // even if the launcher still holds an older RemoteViews bitmap.
         WidgetSupport.updateAll(this);
+        ShortcutSync.sync(this);
     }
 
     public void createChannel() {

@@ -626,7 +626,7 @@
             android:background="@drawable/bg_card"
             android:lineSpacingExtra="4dp"
             android:padding="18dp"
-            android:text="今天没有时间计划。&#10;可以直接开始专注，或点上方“＋计划”添加。"
+                android:text="今天没有时间计划。"
             android:textColor="@color/muted"
             android:textSize="14sp" />
     </LinearLayout>

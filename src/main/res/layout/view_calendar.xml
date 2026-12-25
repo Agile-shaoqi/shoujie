@@ -173,7 +173,7 @@
             android:layout_marginTop="6dp"
             android:background="@drawable/bg_card"
             android:padding="18dp"
-            android:text="这一天还没有安排。&#10;点上方按钮，添加计划、打卡或未来倒计时。"
+                android:text="这一天还没有安排。"
             android:textColor="@color/muted"
             android:textSize="14sp" />
     </LinearLayout>

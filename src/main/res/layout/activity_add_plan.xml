@@ -304,7 +304,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:text="更多设置（日期 / 重复）"
+                android:text="更多设置"
                 android:drawableEnd="@drawable/ic_chevron_right"
                 android:drawableTint="@color/accent" />
 

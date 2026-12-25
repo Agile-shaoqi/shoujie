@@ -51,7 +51,7 @@ public class FocusPresetActivity extends ShoujieActivity {
         title.setText(Lang.t("专注预设"));
         TextView hint = (TextView) findViewById(R.id.preset_hint);
         hint.setText(Lang.t("保存常用的专注配置，下次一键使用；从预设开始仍会先确认并可修改。"));
-        empty.setText(Lang.t("还没有保存的预设。\n开始专注前，在确认框里点“保存为预设”，常用配置就会留在这里。"));
+        empty.setText(Lang.t("还没有保存的预设。\n开始专注前，在确认框点“保存为预设”即可。"));
     }
 
     @Override

@@ -449,7 +449,8 @@ public class MainActivity extends ShoujieActivity {
         if (currentTab != TAB_ME || meView == null) return;
         TextView rewardView = meView.findViewById(R.id.growth_reward);
         if (rewardView == null) return;
-        TextView letterView = meView.findViewById(R.id.growth_letter);
+        SheepVoiceView letterView = meView.findViewById(R.id.growth_letter);
+        if (letterView != null) letterView.setPalette(AppDialog.paletteFor(this));
         Growth.Reward reward = Growth.takeReward(this);
         if (reward == null) {
             String unread = Growth.takeUnreadLetter(this);
@@ -2659,99 +2660,93 @@ public class MainActivity extends ShoujieActivity {
             if (animateRows) Ui.fadeUp(row, i * 24L);
         }
         List<Db.Template> templates = db.activeTemplates();
-        LinearLayout templateList =
-                (LinearLayout) checkinView.findViewById(R.id.checkin_template_list);
-        templateList.removeAllViews();
-        int count = 0;
-        List<Db.Template> checkinTemplates = new ArrayList<>();
+        final List<Db.Template> checkinTemplates = new ArrayList<>();
         for (Db.Template t : templates) {
             if (Util.TIME_CHECKIN.equals(t.timeType)) checkinTemplates.add(t);
         }
         java.util.Collections.sort(checkinTemplates,
                 (a, b) -> db.lastCheckinDoneDate(b.id).compareTo(db.lastCheckinDoneDate(a.id)));
-        for (Db.Template t : checkinTemplates) {
-            templateList.addView(buildCheckinTemplateCard(db, t));
-            count++;
-        }
+        int count = checkinTemplates.size();
+        TextView manageTemplates = (TextView) checkinView.findViewById(R.id.checkin_template_manage);
+        manageTemplates.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
+        manageTemplates.setText(Lang.t("管理重复打卡项") + " (" + count + ")");
+        manageTemplates.setOnClickListener(v -> showCheckinTemplateManager(db, checkinTemplates));
         checkinView.findViewById(R.id.checkin_template_empty).setVisibility(
                 count == 0 ? View.VISIBLE : View.GONE);
         Ui.bindPressAnimations(checkinView);
         Skin.applyAccentToView(this, checkinView);
     }
 
-    private View buildCheckinTemplateCard(Db db, final Db.Template t) {
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackgroundResource(R.drawable.bg_card);
-        card.setElevation(dp(2));
-        card.setPadding(dp(14), dp(12), dp(14), dp(12));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = dp(10);
-        card.setLayoutParams(lp);
-        card.setLongClickable(true);
-        card.setOnLongClickListener(v -> {
-            v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-            confirmDeleteTemplate(db, t, true, v);
-            return true;
-        });
-        LinearLayout header = new LinearLayout(this);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView name = new TextView(this);
-        name.setText(t.title);
-        name.setTextSize(16);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
-        name.setTextColor(getColor(R.color.ink));
-        name.setMaxLines(2);
-        name.setEllipsize(TextUtils.TruncateAt.END);
-        header.addView(name, new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        String lastDone = db.lastCheckinDoneDate(t.id);
-        if (!lastDone.isEmpty() && Util.daysFromToday(lastDone) >= -7) {
-            TextView common = tagView(Lang.t("常用"));
-            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            cl.leftMargin = dp(6);
-            header.addView(common, cl);
+    /** The check-in page only shows today's tasks; repeating templates live behind one entry. */
+    private void showCheckinTemplateManager(final Db db, final List<Db.Template> templates) {
+        if (templates.isEmpty()) return;
+        final Skin.Palette p = AppDialog.paletteFor(this);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        final AppDialog[] dialogRef = new AppDialog[1];
+        for (final Db.Template t : templates) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setBackground(Ui.roundRect(AppDialog.fieldFill(p), dp(14),
+                    AppDialog.fieldBorder(p), dp(1)));
+            row.setPadding(dp(14), dp(11), dp(10), dp(11));
+            row.setClickable(true);
+            row.setFocusable(true);
+            LinearLayout info = new LinearLayout(this);
+            info.setOrientation(LinearLayout.VERTICAL);
+            TextView title = new TextView(this);
+            title.setText(t.title);
+            title.setTextSize(15);
+            title.setTypeface(Typeface.DEFAULT_BOLD);
+            title.setTextColor(p.ink);
+            title.setMaxLines(1);
+            title.setEllipsize(TextUtils.TruncateAt.END);
+            info.addView(title, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            TextView detail = new TextView(this);
+            detail.setText(Util.repeatLabel(t) + " · " + db.categoryName(t.categoryId));
+            detail.setTextSize(12.5f);
+            detail.setTextColor(p.muted);
+            detail.setMaxLines(2);
+            detail.setEllipsize(TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            dl.topMargin = dp(3);
+            info.addView(detail, dl);
+            row.addView(info, new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            ImageView chevron = new ImageView(this);
+            chevron.setImageResource(R.drawable.ic_chevron_right);
+            chevron.setImageTintList(ColorStateList.valueOf(p.accentText));
+            chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LinearLayout.LayoutParams chlp = new LinearLayout.LayoutParams(dp(18), dp(18));
+            chlp.leftMargin = dp(8);
+            row.addView(chevron, chlp);
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (templates.indexOf(t) > 0) rlp.topMargin = dp(8);
+            box.addView(row, rlp);
+            row.setOnClickListener(v -> {
+                if (dialogRef[0] != null) dialogRef[0].dismiss();
+                showCheckinTemplateActions(db, t, row);
+            });
         }
-        TextView more = cardMoreButton(() -> showCheckinTemplateActions(db, t, card));
-        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        ml.leftMargin = dp(4);
-        header.addView(more, ml);
-        card.addView(header);
-        TextView detail = new TextView(this);
-        detail.setText(Util.repeatLabel(t) + Lang.t("打卡 · ")
-                + db.categoryName(t.categoryId));
-        detail.setTextSize(13f);
-        detail.setTextColor(getColor(R.color.muted));
-        detail.setLineSpacing(dp(2), 1f);
-        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        dl.topMargin = dp(4);
-        card.addView(detail, dl);
-        TextView streakView = new TextView(this);
-        streakView.setText(Util.checkinTemplateStreakText(t,
-                db.checkinDoneDatesForTemplate(t.id), Util.today()));
-        streakView.setTextSize(13f);
-        streakView.setTypeface(Typeface.DEFAULT_BOLD);
-        streakView.setTextColor(getColor(R.color.accent_dark));
-        LinearLayout.LayoutParams stlp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        stlp.topMargin = dp(5);
-        card.addView(streakView, stlp);
-        Db.Occurrence todayOcc = db.occurrenceForTemplate(t.id, Util.today());
-        boolean todayDone = todayOcc != null && Util.STATUS_DONE.equals(todayOcc.status);
-        TextView status = new TextView(this);
-        status.setText(Lang.t(todayDone ? "已打卡" : "待打卡"));
-        status.setTextSize(13f);
-        status.setTextColor(getColor(todayDone ? R.color.accent : R.color.muted));
-        LinearLayout.LayoutParams stl = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        stl.topMargin = dp(3);
-        card.addView(status, stl);
-        return card;
+        ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.addView(box);
+        FrameLayout viewport = new FrameLayout(this);
+        int estimatedRows = Math.min(templates.size() * dp(70), dp(330));
+        viewport.addView(scroll, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, estimatedRows));
+        AppDialog dialog = new AppDialog.Builder(this)
+                .setTitle(Lang.t("管理重复打卡项"))
+                .setMessage(Lang.t("点击一项可调整重新计时或删除。"))
+                .setView(viewport)
+                .setNegativeButton(Lang.t("关闭"), null)
+                .create();
+        dialogRef[0] = dialog;
+        dialog.show();
     }
 
     /** Plan A: repeating check-in card keeps only the overflow menu; reset/delete live here. */
