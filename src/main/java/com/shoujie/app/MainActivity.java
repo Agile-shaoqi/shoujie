@@ -637,16 +637,16 @@ public class MainActivity extends ShoujieActivity {
         guidePromptShowing = true;
         new AppDialog.Builder(this)
                 .setTitle(Lang.t("第一次使用守界"))
-                .setMessage(Lang.t("守界里有专注、锁机、计划、打卡、日历、未来倒计时和桌面小组件。要不要花一分钟看看使用说明？"))
+                .setMessage(Lang.t("先花一分钟完成首次设置：每项权限做什么、没开会怎样，都写在向导里。"))
                 .setCancelable(false)
-                .setPositiveButton(Lang.t("查看使用说明"), (dialog, which) -> {
+                .setPositiveButton(Lang.t("开始首次设置"), (dialog, which) -> {
                     markGuideIntroSeen();
                     guidePromptPending = false;
                     guidePromptShowing = false;
                     resumePermissionRequest = true;
-                    startActivity(new Intent(this, GuideActivity.class));
+                    startActivity(new Intent(this, SetupWizardActivity.class));
                 })
-                .setNegativeButton(Lang.t("跳过，不再提示"), (dialog, which) -> {
+                .setNegativeButton(Lang.t("稍后再说"), (dialog, which) -> {
                     markGuideIntroSeen();
                     guidePromptPending = false;
                     guidePromptShowing = false;
@@ -3551,12 +3551,16 @@ public class MainActivity extends ShoujieActivity {
         final boolean finished = Util.STATUS_DONE.equals(o.status)
                 || Util.STATUS_EARLY.equals(o.status);
         String[] items = finished
-                ? new String[]{Lang.t("重新打开"), Lang.t("删除")}
-                : new String[]{Lang.t("顺延到明天"), Lang.t("删除")};
+                ? new String[]{Lang.t("执行小结"), Lang.t("重新打开"), Lang.t("删除")}
+                : new String[]{Lang.t("估时与步骤"), Lang.t("顺延到明天"), Lang.t("删除")};
         new AppDialog.Builder(this)
                 .setTitle(o.title)
                 .setItems(items, (dialog, which) -> {
-                    if (which == 0) {
+                    if (finished && which == 0) {
+                        showExecutionRecap(db, o);
+                    } else if (!finished && which == 0) {
+                        showPlanCoachDialog(db, o);
+                    } else if ((finished && which == 1) || (!finished && which == 1)) {
                         if (finished) {
                             db.undoCompletion(o.id, o.timeType);
                             toast(Lang.t("已重新打开。"));
@@ -3574,6 +3578,111 @@ public class MainActivity extends ShoujieActivity {
                 })
                 .setNegativeButton(Lang.t("取消"), null)
                 .show();
+    }
+
+    private void showExecutionRecap(Db db, Db.Occurrence o) {
+        int estimated = db.estimatedMinutes(o.id, o.templateId);
+        long actual = db.actualFocusSeconds(o.id, System.currentTimeMillis());
+        StringBuilder sb = new StringBuilder();
+        sb.append(Lang.t("预计时长：")).append(estimated > 0 ? estimated + Lang.t(" 分钟") : Lang.t("未设置")).append('\n');
+        sb.append(Lang.t("实际专注：")).append(Util.formatDurationShort(actual)).append('\n');
+        String delta = PlanCoachPolicy.estimateDeltaText(estimated, actual);
+        if (!delta.isEmpty()) sb.append(delta).append('\n');
+        List<Db.PlanStep> steps = db.planSteps(o.id);
+        int done = 0;
+        for (Db.PlanStep step : steps) if (step.done) done++;
+        sb.append(PlanCoachPolicy.stepProgress(done, steps.size()));
+        new AppDialog.Builder(this).setTitle(Lang.t("执行小结"))
+                .setMessage(sb.toString()).setPositiveButton(Lang.t("知道了"), null).show();
+    }
+
+    private void showPlanCoachDialog(Db db, Db.Occurrence o) {
+        int estimated = db.estimatedMinutes(o.id, o.templateId);
+        long actual = db.actualFocusSeconds(o.id, System.currentTimeMillis());
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        TextView info = AppDialog.note(this, Skin.palette(this, Skin.currentTone(this)),
+                Lang.t("计划 ") + (estimated > 0 ? estimated + Lang.t(" 分钟") : Lang.t("未设估时"))
+                        + Lang.t(" · 已专注 ") + Util.formatDurationShort(actual) + "\n"
+                        + (PlanCoachPolicy.estimateDeltaText(estimated, actual).isEmpty()
+                        ? Lang.t("先写一个估时，做完后就能对照实际专注。") : PlanCoachPolicy.estimateDeltaText(estimated, actual)));
+        box.addView(info);
+        EditText est = AppDialog.input(this, Skin.palette(this, Skin.currentTone(this)),
+                Lang.t("预计需要多少分钟"));
+        est.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        est.setText(estimated > 0 ? String.valueOf(estimated) : "");
+        LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        elp.topMargin = dp(8);
+        box.addView(est, elp);
+        TextView stepsTitle = new TextView(this);
+        stepsTitle.setText(Lang.t("执行步骤"));
+        stepsTitle.setTextSize(14);
+        stepsTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        stepsTitle.setTextColor(getColor(R.color.ink));
+        stepsTitle.setPadding(0, dp(12), 0, dp(4));
+        box.addView(stepsTitle);
+        List<Db.PlanStep> steps = db.planSteps(o.id);
+        for (Db.PlanStep step : steps) {
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            TextView label = new TextView(this);
+            label.setText((step.done ? "☑ " : "☐ ") + step.title);
+            label.setTextSize(14);
+            label.setTextColor(getColor(step.done ? R.color.muted : R.color.ink));
+            label.setPadding(0, dp(6), 0, dp(6));
+            label.setOnClickListener(v -> {
+                db.setPlanStepDone(step.id, !step.done);
+                showPlanCoachDialog(db, o);
+            });
+            row.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            TextView del = new TextView(this);
+            del.setText(Lang.t("移除"));
+            del.setTextColor(getColor(R.color.muted));
+            del.setTextSize(12);
+            del.setPadding(dp(8), dp(6), 0, dp(6));
+            del.setOnClickListener(v -> {
+                db.deletePlanStep(step.id);
+                showPlanCoachDialog(db, o);
+            });
+            row.addView(del);
+            box.addView(row);
+        }
+        TextView emptySteps = new TextView(this);
+        emptySteps.setText(PlanCoachPolicy.stepProgress(0, 0));
+        emptySteps.setTextColor(getColor(R.color.muted));
+        emptySteps.setTextSize(13);
+        emptySteps.setVisibility(steps.isEmpty() ? View.VISIBLE : View.GONE);
+        box.addView(emptySteps);
+        TextView addStep = new TextView(this);
+        addStep.setText(Lang.t("＋ 添加步骤"));
+        addStep.setTextColor(getColor(R.color.accent_dark));
+        addStep.setTextSize(13.5f);
+        addStep.setPadding(0, dp(9), 0, dp(4));
+        addStep.setOnClickListener(v -> {
+            EditText input = AppDialog.input(this, Skin.palette(this, Skin.currentTone(this)), Lang.t("步骤内容"));
+            new AppDialog.Builder(this).setTitle(Lang.t("添加执行步骤")).setView(input)
+                    .setPositiveButton(Lang.t("添加"), (d, w) -> {
+                        if (db.addPlanStep(o.id, input.getText().toString()) < 0) {
+                            toast(Lang.t("先写下步骤内容。"));
+                        }
+                        showPlanCoachDialog(db, o);
+                    }).setNegativeButton(Lang.t("取消"), null).show();
+        });
+        box.addView(addStep);
+        new AppDialog.Builder(this).setTitle(Lang.t(o.title)).setView(box)
+                .setPositiveButton(Lang.t("保存估时"), (d, w) -> {
+                    int minutes = 0;
+                    try {
+                        minutes = Integer.parseInt(est.getText().toString().trim());
+                    } catch (Exception ignored) {
+                    }
+                    db.setEstimatedMinutes(o.id, o.templateId, minutes);
+                    toast(Lang.t("已保存估时。"));
+                    showPlanCoachDialog(db, o);
+                    refreshCurrentTab();
+                })
+                .setNegativeButton(Lang.t("关闭"), null).show();
     }
 
     private void confirmDeleteOccurrence(Db db, final Db.Occurrence o, final View card) {
@@ -3684,6 +3793,19 @@ public class MainActivity extends ShoujieActivity {
         final Db db = Db.get(this);
         planView.findViewById(R.id.plan_add).setOnClickListener(v ->
                 startActivityForResult(new Intent(MainActivity.this, AddPlanActivity.class), 101));
+        TextView reschedule = planView.findViewById(R.id.plan_reschedule_all);
+        if (reschedule != null) {
+            reschedule.setOnClickListener(v -> {
+                int moved = db.rescheduleOverdue(Util.today(), Util.nowMinutes());
+                if (moved > 0) {
+                    toast(Lang.t("已把 ") + moved + Lang.t(" 项未完成计划排到接下来的空档。"));
+                    refreshCurrentTab();
+                    WidgetSupport.updateAll(this);
+                } else {
+                    toast(Lang.t("没有需要重排的逾期计划。"));
+                }
+            });
+        }
         String today = Util.today();
         db.ensureDay(today);
         int nowMin = Util.nowMinutes();
@@ -4705,7 +4827,7 @@ public class MainActivity extends ShoujieActivity {
         View selfCheckTools = meView.findViewById(R.id.btn_self_check_tools);
         if (selfCheckTools != null) {
             selfCheckTools.setOnClickListener(v ->
-                    startActivity(new Intent(MainActivity.this, SelfCheckActivity.class)));
+                    startActivity(new Intent(MainActivity.this, SetupWizardActivity.class)));
         }
         View legacySettings = meView.findViewById(R.id.me_legacy_settings);
         TextView legacyToggle = meView.findViewById(R.id.btn_me_settings_toggle);
@@ -4734,7 +4856,7 @@ public class MainActivity extends ShoujieActivity {
         View selfCheck = meView.findViewById(R.id.btn_self_check);
         if (selfCheck != null) {
             selfCheck.setOnClickListener(v ->
-                    startActivity(new Intent(MainActivity.this, SelfCheckActivity.class)));
+                    startActivity(new Intent(MainActivity.this, SetupWizardActivity.class)));
         }
         meView.findViewById(R.id.btn_accessibility).setOnClickListener(v ->
                 startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));

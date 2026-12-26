@@ -244,6 +244,20 @@ public class ReviewActivity extends ShoujieActivity {
                     if (i > 0) lines.append('\n');
                     lines.append("● ").append(insightText(insights.get(i), today));
                 }
+                if (!insights.isEmpty()) {
+                    lines.append("\n\n").append(Lang.t("下一个小行动："))
+                            .append(ReviewNextStepPolicy.nextStep(topInterruptCategory));
+                    if (w) {
+                        String prevEnd = Util.shiftDate(Util.weekStart(today), -1);
+                        String prevStart = Util.weekStart(prevEnd);
+                        long lastWeek = 0;
+                        for (Db.CategorySummary s : db.categorySummary(prevStart, prevEnd, Util.nowMinutes())) {
+                            lastWeek += s.lockedSeconds;
+                        }
+                        String delta = ReviewNextStepPolicy.weekDelta(locked, lastWeek);
+                        if (!delta.isEmpty()) lines.append('\n').append(delta);
+                    }
+                }
                 insightText.setText(lines.toString());
             }
         }

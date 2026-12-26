@@ -13,7 +13,7 @@ import java.util.Set;
 
 public class Db extends SQLiteOpenHelper {
     public static final String DB_NAME = "shoujie.db";
-    public static final int DB_VERSION = 16;
+    public static final int DB_VERSION = 17;
     private static final String SESSION_COLS =
             "id,occurrence_id,date,title,lock_mode,started_at,planned_end,accumulated," +
                     "segment_start,pause_until,status,ended_at,end_reason,note,interrupt_category";
@@ -189,6 +189,7 @@ public class Db extends SQLiteOpenHelper {
                 "deleted_at INTEGER)");
         db.execSQL("CREATE INDEX idx_occ_date ON occurrences(date)");
         db.execSQL("CREATE INDEX idx_sess_status ON sessions(status)");
+        createPlanCoachTables(db);
         seedCategories(db);
     }
 
@@ -325,6 +326,24 @@ public class Db extends SQLiteOpenHelper {
                     "template_id INTEGER PRIMARY KEY," +
                     "target INTEGER NOT NULL DEFAULT 1)");
         }
+        if (oldVersion < 17) {
+            createPlanCoachTables(db);
+        }
+    }
+
+    private void createPlanCoachTables(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS plan_meta(" +
+                "occurrence_id INTEGER PRIMARY KEY," +
+                "template_id INTEGER NOT NULL DEFAULT 0," +
+                "estimated_min INTEGER NOT NULL DEFAULT 0)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS plan_steps(" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "occurrence_id INTEGER NOT NULL," +
+                "title TEXT NOT NULL," +
+                "done INTEGER NOT NULL DEFAULT 0," +
+                "position INTEGER NOT NULL DEFAULT 0," +
+                "created_at INTEGER NOT NULL)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_plan_steps_occ ON plan_steps(occurrence_id)");
     }
 
     private void seedCategories(SQLiteDatabase db) {
@@ -1776,6 +1795,164 @@ public class Db extends SQLiteOpenHelper {
                 "id=? AND deleted_at IS NULL", new String[]{String.valueOf(id)}) > 0;
         if (ok) reminderChanged();
         return ok;
+    }
+
+    /** Estimated minutes attached to this occurrence, falling back to its template estimate. */
+    public int estimatedMinutes(long occurrenceId, long templateId) {
+        int value = 0;
+        Cursor c = getReadableDatabase().rawQuery(
+                "SELECT estimated_min FROM plan_meta WHERE occurrence_id=?",
+                new String[]{String.valueOf(occurrenceId)});
+        try {
+            if (c.moveToFirst()) value = c.getInt(0);
+        } finally {
+            c.close();
+        }
+        if (value > 0 || templateId <= 0) return Math.max(0, value);
+        c = getReadableDatabase().rawQuery(
+                "SELECT estimated_min FROM plan_meta WHERE template_id=? AND estimated_min>0 " +
+                        "ORDER BY occurrence_id DESC LIMIT 1",
+                new String[]{String.valueOf(templateId)});
+        try {
+            if (c.moveToFirst()) value = c.getInt(0);
+        } finally {
+            c.close();
+        }
+        return Math.max(0, value);
+    }
+
+    public void setEstimatedMinutes(long occurrenceId, long templateId, int minutes) {
+        ContentValues v = new ContentValues();
+        v.put("occurrence_id", occurrenceId);
+        v.put("template_id", templateId);
+        v.put("estimated_min", Math.max(0, Math.min(1440, minutes)));
+        getWritableDatabase().insertWithOnConflict("plan_meta", null, v, SQLiteDatabase.CONFLICT_REPLACE);
+    }
+
+    public static class PlanStep {
+        public long id;
+        public long occurrenceId;
+        public String title;
+        public boolean done;
+        public int position;
+    }
+
+    public List<PlanStep> planSteps(long occurrenceId) {
+        List<PlanStep> out = new ArrayList<>();
+        Cursor c = getReadableDatabase().rawQuery(
+                "SELECT id,occurrence_id,title,done,position FROM plan_steps " +
+                        "WHERE occurrence_id=? ORDER BY position,id",
+                new String[]{String.valueOf(occurrenceId)});
+        try {
+            while (c.moveToNext()) {
+                PlanStep s = new PlanStep();
+                s.id = c.getLong(0);
+                s.occurrenceId = c.getLong(1);
+                s.title = c.getString(2);
+                s.done = c.getInt(3) != 0;
+                s.position = c.getInt(4);
+                out.add(s);
+            }
+        } finally {
+            c.close();
+        }
+        return out;
+    }
+
+    public long addPlanStep(long occurrenceId, String title) {
+        String safe = title == null ? "" : title.trim();
+        if (safe.isEmpty()) return -1;
+        if (safe.length() > 80) safe = safe.substring(0, 80);
+        int pos = 0;
+        Cursor c = getReadableDatabase().rawQuery(
+                "SELECT COUNT(*) FROM plan_steps WHERE occurrence_id=?",
+                new String[]{String.valueOf(occurrenceId)});
+        try {
+            if (c.moveToFirst()) pos = c.getInt(0);
+        } finally {
+            c.close();
+        }
+        ContentValues v = new ContentValues();
+        v.put("occurrence_id", occurrenceId);
+        v.put("title", safe);
+        v.put("position", pos);
+        v.put("created_at", System.currentTimeMillis());
+        return getWritableDatabase().insert("plan_steps", null, v);
+    }
+
+    public void setPlanStepDone(long id, boolean done) {
+        ContentValues v = new ContentValues();
+        v.put("done", done ? 1 : 0);
+        getWritableDatabase().update("plan_steps", v, "id=?",
+                new String[]{String.valueOf(id)});
+    }
+
+    public void deletePlanStep(long id) {
+        getWritableDatabase().delete("plan_steps", "id=?",
+                new String[]{String.valueOf(id)});
+    }
+
+    /** Focus seconds linked to a plan; includes the live running segment. */
+    public long actualFocusSeconds(long occurrenceId, long nowMs) {
+        long totalMs = 0;
+        Cursor c = getReadableDatabase().rawQuery(
+                "SELECT accumulated,segment_start,status FROM sessions WHERE occurrence_id=?",
+                new String[]{String.valueOf(occurrenceId)});
+        try {
+            while (c.moveToNext()) {
+                totalMs += Math.max(0, c.getLong(0));
+                if ((Util.STATUS_IN_PROGRESS.equals(c.getString(2))
+                        || LockManager.STATUS_ACTIVE.equals(c.getString(2)))
+                        && c.getLong(1) > 0) {
+                    totalMs += Math.max(0, nowMs - c.getLong(1));
+                }
+            }
+        } finally {
+            c.close();
+        }
+        return totalMs / 1000L;
+    }
+
+    /** Move all unfinished overdue plans into the next free 5-minute slots from now. */
+    public int rescheduleOverdue(String today, int nowMinutes) {
+        if (today == null) return 0;
+        SQLiteDatabase db = getWritableDatabase();
+        List<Occurrence> pending = new ArrayList<>();
+        Cursor c = db.rawQuery(
+                "SELECT id,template_id,date,title,category_id,start_min,end_min,lock_mode,whitelist," +
+                        "status,actual_seconds,reminded,carried_from,time_type,remind_offsets,remind_fired " +
+                        "FROM occurrences WHERE date<? AND status=? AND deleted_at IS NULL ORDER BY date,start_min,id",
+                new String[]{today, Util.STATUS_PENDING});
+        try {
+            while (c.moveToNext()) pending.add(readOccurrence(c));
+        } finally {
+            c.close();
+        }
+        if (pending.isEmpty()) return 0;
+        int slot = PlanCoachPolicy.nextSlot(nowMinutes);
+        int moved = 0;
+        for (Occurrence o : pending) {
+            int duration = Math.max(10, Math.min(180, o.endMin - o.startMin));
+            if (slot + duration > 23 * 60 + 55) {
+                today = Util.shiftDate(today, 1);
+                slot = 8 * 60;
+            }
+            ContentValues v = new ContentValues();
+            v.put("date", today);
+            v.put("start_min", slot);
+            v.put("end_min", slot + duration);
+            v.put("reminded", 0);
+            v.put("remind_fired", "");
+            v.put("carried_from", (o.carriedFrom == null || o.carriedFrom.isEmpty()) ? o.date : o.carriedFrom);
+            if (db.update("occurrences", v, "id=? AND deleted_at IS NULL",
+                    new String[]{String.valueOf(o.id)}) > 0) moved++;
+            slot = PlanCoachPolicy.nextSlot(slot + duration + 5);
+        }
+        if (moved > 0) {
+            reminderChanged();
+            logEvent("RESCHEDULE", System.currentTimeMillis(), 0, "moved=" + moved);
+        }
+        return moved;
     }
 
     public int setOccurrenceStatus(List<Long> ids, String status) {

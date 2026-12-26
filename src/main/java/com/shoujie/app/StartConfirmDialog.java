@@ -125,6 +125,8 @@ public final class StartConfirmDialog {
         final List<String> names = new ArrayList<>();
         for (Db.Category c : cats) names.add(Lang.t(c.name));
         final String[] whitelist = {base.whitelist == null ? "" : base.whitelist};
+        final String[] customWhitelist = {LockScenePolicy.stripTag(whitelist[0])};
+        final String[] sceneMode = {LockScenePolicy.fromWhitelist(whitelist[0])};
         final int[] ambientSoundId = {base.ambientSoundId};
 
         final EditText titleInput = AppDialog.input(activity, p, Lang.t("任务名称"));
@@ -197,6 +199,30 @@ public final class StartConfirmDialog {
         lockSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (!isChecked) deepSwitch.setChecked(false);
         });
+        final TextView sceneField = AppDialog.field(activity, p,
+                LockScenePolicy.label(sceneMode[0]) + " · " + LockScenePolicy.hint(sceneMode[0]));
+        sceneField.setOnClickListener(v -> {
+            String[] labels = new String[LockScenePolicy.MODES.length];
+            int current = 0;
+            for (int i = 0; i < labels.length; i++) {
+                labels[i] = LockScenePolicy.label(LockScenePolicy.MODES[i]) + " · "
+                        + LockScenePolicy.hint(LockScenePolicy.MODES[i]);
+                if (LockScenePolicy.MODES[i].equals(sceneMode[0])) current = i;
+            }
+            new AppDialog.Builder(activity).setTitle(Lang.t("选择锁机场景"))
+                    .setSingleChoiceItems(labels, current, (dialog, which) -> {
+                        String mode = LockScenePolicy.MODES[which];
+                        sceneMode[0] = mode;
+                        if (LockScenePolicy.CUSTOM.equals(mode)) {
+                            whitelist[0] = customWhitelist[0];
+                        } else {
+                            whitelist[0] = LockScenePolicy.apply(mode, customWhitelist[0]);
+                            lockSwitch.setChecked(true);
+                        }
+                        sceneField.setText(LockScenePolicy.label(mode) + " · " + LockScenePolicy.hint(mode));
+                        dialog.dismiss();
+                    }).setNegativeButton(Lang.t("取消"), null).show();
+        });
 
         final Switch pomodoroSwitch = AppDialog.toggle(activity, p, "");
         pomodoroSwitch.setChecked(pomodoro[0]);
@@ -245,7 +271,10 @@ public final class StartConfirmDialog {
         box.addView(presetInfo, infoLp);
         final Runnable refreshPresetInfo = () -> {
             StringBuilder sb = new StringBuilder();
-            int wlCount = Util.csvToList(whitelist[0]).size();
+            int wlCount = Util.csvToList(LockScenePolicy.stripTag(whitelist[0])).size();
+            if (!LockScenePolicy.CUSTOM.equals(sceneMode[0])) {
+                sb.append(Lang.t("锁机场景：")).append(LockScenePolicy.label(sceneMode[0])).append(" · ");
+            }
             if (wlCount > 0) {
                 sb.append(Lang.t("白名单：")).append(wlCount).append(Lang.t(" 个应用"));
             }
@@ -309,6 +338,10 @@ public final class StartConfirmDialog {
                         lockSwitch.setChecked(filled.lock);
                         deepSwitch.setChecked(filled.lock && filled.deep);
                         whitelist[0] = filled.whitelist == null ? "" : filled.whitelist;
+                        customWhitelist[0] = LockScenePolicy.stripTag(whitelist[0]);
+                        sceneMode[0] = LockScenePolicy.fromWhitelist(whitelist[0]);
+                        sceneField.setText(LockScenePolicy.label(sceneMode[0]) + " · "
+                                + LockScenePolicy.hint(sceneMode[0]));
                         ambientSoundId[0] = filled.ambientSoundId;
                         refreshMode.run();
                         refreshPomodoroDesc.run();
@@ -411,6 +444,12 @@ public final class StartConfirmDialog {
         lockLp.topMargin = Util.dp(activity, 12);
         box.addView(buildSwitchRow(activity, p, Lang.t("锁机"),
                 Lang.t("开启后离开守界会被拦截"), lockSwitch), lockLp);
+        LinearLayout.LayoutParams sceneLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        sceneLp.topMargin = Util.dp(activity, 8);
+        box.addView(AppDialog.label(activity, p, Lang.t("锁机场景")), sceneLp);
+        box.addView(sceneField, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams deepLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         deepLp.topMargin = Util.dp(activity, 8);

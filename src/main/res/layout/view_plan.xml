@@ -36,6 +36,19 @@
         </LinearLayout>
 
         <TextView
+            android:id="@+id/plan_reschedule_all"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingLeft="12dp"
+            android:paddingTop="7dp"
+            android:paddingRight="12dp"
+            android:paddingBottom="7dp"
+            android:background="@drawable/bg_button_soft"
+            android:text="一键重排逾期计划"
+            android:textColor="@color/accent_dark"
+            android:textSize="11.5sp" />
+
+        <TextView
             style="@style/SectionLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

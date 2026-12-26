@@ -649,9 +649,37 @@ public class GrowthActivity extends ShoujieActivity {
                         + Lang.t(latest.title) + "\n" + body);
     }
 
-    private void renderWeeklyReview() {
+    private void renderWeeklyReview(Growth.Snapshot s) {
         if (weeklyReviewView == null) return;
         weeklyReviewView.removeAllViews();
+        Growth.Period journalWeek = Growth.period(this, false);
+        int month = java.util.Calendar.getInstance().get(java.util.Calendar.MONTH) + 1;
+        TextView journalLabel = new TextView(this);
+        journalLabel.setText(Lang.t("小羊手账 · 本周回信"));
+        journalLabel.setTextSize(11.5f);
+        journalLabel.setTextColor(getColor(R.color.muted));
+        journalLabel.setPadding(0, 0, 0, Util.dp(this, 3));
+        weeklyReviewView.addView(journalLabel);
+        TextView story = new TextView(this);
+        story.setText(SheepJournalPolicy.weeklyStory(journalWeek.focusSeconds,
+                journalWeek.planDone, journalWeek.checkinDone, s.streakDays, s.level));
+        story.setTextSize(13.5f);
+        story.setTextColor(getColor(R.color.ink));
+        story.setLineSpacing(Util.dp(this, 2), 1.05f);
+        weeklyReviewView.addView(story);
+        TextView reply = new TextView(this);
+        reply.setText(SheepJournalPolicy.letterReply(journalWeek.focusSeconds > 0));
+        reply.setTextSize(12.5f);
+        reply.setTextColor(getColor(R.color.accent_dark));
+        reply.setLineSpacing(Util.dp(this, 1), 1f);
+        reply.setPadding(0, Util.dp(this, 4), 0, 0);
+        weeklyReviewView.addView(reply);
+        TextView outfit = new TextView(this);
+        outfit.setText(Lang.t("本周换装：") + SheepJournalPolicy.seasonOutfit(month));
+        outfit.setTextSize(11.5f);
+        outfit.setTextColor(getColor(R.color.muted));
+        outfit.setPadding(0, Util.dp(this, 4), 0, Util.dp(this, 5));
+        weeklyReviewView.addView(outfit);
         for (String line : Growth.weekReview(this)) {
             TextView row = new TextView(this);
             row.setText("● " + line);
@@ -798,7 +826,7 @@ public class GrowthActivity extends ShoujieActivity {
 
         renderAchievements(s);
         refreshInboxSummary();
-        renderWeeklyReview();
+        renderWeeklyReview(s);
         renderWeeklyGoals(s);
 
         LinearLayout milestones = (LinearLayout) findViewById(R.id.growth_milestones);
