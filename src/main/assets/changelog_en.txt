@@ -1,3 +1,11 @@
+v3.2.1
+- First-time setup and troubleshooting now use a complete wizard: accessibility, overlay, notification, exact alarm and battery optimization each explain why they matter and what degrades without them, with brand paths, one-tap settings jumps and a guard demo; the first-run intro can open it directly.
+- Plans are connected to execution: set estimated minutes and break a plan into steps; completed plans show an estimated-versus-actual recap, and overdue unfinished plans can be postponed to tomorrow in one tap.
+- Review insights now end with a concrete next step based on the week, and the weekly review compares focus against the previous week.
+- Added study, work, sleep, writing and custom lock scenes; switching a scene adjusts the allowlist and lock options.
+- The weekly growth review now includes a Sheep Journal reply about the week's focus, plans, check-ins, outfits and season.
+- Added NextUpgradePolicyTest and completed English mappings for the new setup, review, plan and lock-scene copy.
+
 v3.2.0
 - Weekly growth goals: three small goals for focus minutes, completed plans and check-in days are derived from your current level and your actual weekly records. They reset every week and need no new data tables.
 - Review insights: a plain-language card points out the most frequent interruption, the strongest focus day in the last seven days and your plan completion pace, then suggests one small next step. Empty periods get only a gentle start.
