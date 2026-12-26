@@ -15,6 +15,8 @@ public final class LockManager {
 
     public static final int DAILY_PAUSE_LIMIT = 2;
     public static final String EXTRA_START_OCCURRENCE = "start_occurrence_id";
+    public static final String STATUS_ACTIVE = "ACTIVE";
+    public static final String STATUS_PAUSED = "PAUSED";
     public static final String STATUS_AWAY = "AWAY";
     public static final long LONG_LEAVE_MIN = 30L * 60L * 1000L;
     public static final String ACTION_DISMISS_PROMPT = "com.shoujie.app.DISMISS_PROMPT";
@@ -551,6 +553,31 @@ public final class LockManager {
         handleActive(c, Db.get(c));
     }
 
+    /**
+     * Restore the countdown/end alarm after reboot, app upgrade or a wall-clock change.
+     * Timers are not persisted by AlarmManager, so an ACTIVE timed session must be re-armed
+     * without altering its accumulated focus time. Paused/away sessions keep their own flow.
+     */
+    public static void reconcileSessionAlarms(Context c) {
+        try {
+            Db db = Db.get(c);
+            Db.Session s = db.activeSession();
+            if (s == null) {
+                cancelEndAlarm(c);
+                return;
+            }
+            int action = SessionRecoveryPolicy.decide(s.status, s.plannedEnd, System.currentTimeMillis());
+            if (action == SessionRecoveryPolicy.END_NOW) {
+                handleActive(c, db);
+            } else if (action == SessionRecoveryPolicy.SCHEDULE_END) {
+                scheduleEndAlarm(c, s.plannedEnd);
+            } else {
+                cancelEndAlarm(c);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     private static boolean handleActive(Context c, Db db) {
         Db.Session s = db.activeSession();
         if (s == null) return false;
@@ -559,6 +586,8 @@ public final class LockManager {
         if (s.plannedEnd > 0L && now >= s.plannedEnd) {
             finish(db, c, s, Util.STATUS_DONE, Lang.t("按计划结束"),
                     FocusFlow.CAT_ON_PLAN, "", FocusFlow.KIND_AUTO, true);
+        } else if (s.plannedEnd > 0L) {
+            scheduleEndAlarm(c, s.plannedEnd);
         }
         return true;
     }
@@ -690,12 +719,13 @@ public final class LockManager {
     private static void notifyEnd(Context c, Db.Session s, String letter) {
         Notification.Builder b = builder(c);
         String fallback = Lang.t("已记录 ") + Util.formatDuration(s.accumulated / 1000L);
+        String shown = QuietMode.endNotificationText(QuietMode.gentle(c), fallback, letter);
         b.setSmallIcon(android.R.drawable.ic_lock_lock)
                 .setContentTitle(Lang.t("本次专注结束：") + s.title)
-                .setContentText(letter == null || letter.isEmpty() ? fallback : letter)
+                .setContentText(shown)
                 .setAutoCancel(true)
                 .setContentIntent(mainIntent(c));
-        if (letter != null && !letter.isEmpty()) {
+        if (letter != null && !letter.isEmpty() && !QuietMode.gentle(c)) {
             try {
                 b.setStyle(new Notification.BigTextStyle().bigText(letter + "\n" + fallback));
             } catch (Exception ignored) {

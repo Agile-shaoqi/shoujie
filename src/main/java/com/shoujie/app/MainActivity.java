@@ -4982,6 +4982,15 @@ public class MainActivity extends ShoujieActivity {
         TextView merge = backupActionButton(Lang.t("合并导入"), R.id.btn_backup_merge, false, p, holder);
         root.addView(merge, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView privacy = new TextView(this);
+        privacy.setText(Lang.t("数据与隐私：计划、打卡、专注记录和成长数据只保存在本机应用空间；自动备份保存在本机，手动或加密备份只写入你选择的位置。除手动检查、下载更新时访问 GitHub 外，守界不上传个人数据，也没有账号、广告或云同步。"));
+        privacy.setTextSize(11.5f);
+        privacy.setTextColor(p.muted);
+        privacy.setLineSpacing(dp(2), 1f);
+        LinearLayout.LayoutParams privacyLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        privacyLp.topMargin = dp(14);
+        root.addView(privacy, privacyLp);
 
         holder[0] = new AppDialog.Builder(this)
                 .setTitle(Lang.t("备份中心"))

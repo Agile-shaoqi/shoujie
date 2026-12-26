@@ -64,6 +64,7 @@ public class App extends Application {
             for (String cover : covers) FutureCovers.delete(this, cover);
         } catch (Exception ignored) {
         }
+        LockManager.reconcileSessionAlarms(this);
         FutureReminders.rescheduleAll(this);
         // Re-render existing widgets so a new build's rounded background is applied
         // even if the launcher still holds an older RemoteViews bitmap.

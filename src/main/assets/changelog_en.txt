@@ -1,3 +1,9 @@
+v3.1.7
+- Focus timer recovery: after a reboot, app upgrade or system time/time-zone change, an in-progress timed session gets its end alarm re-armed. Active sessions that already expired are finalized; paused and away sessions keep their own flow instead of stalling when the system drops alarms.
+- Growth → More now includes a Gentle company switch. When on, companionship speech stops rotating and end notifications keep only the factual focus result; lock, start and end alerts are never silenced.
+- The Backup Center now explains data and privacy: plans, check-ins, focus history and growth data stay on this device, with no upload, account, ads or cloud sync; GitHub is contacted only for a manual update check or download.
+- Added an ADB smoke script that checks APK install, cold launch, resumed activity, screenshot, memory snapshot and crash log, plus logic tests for session recovery and gentle company.
+
 v3.1.6
 - Reorganized the sheep growth page into three sections: Grow, Together and Treasured. Levels and next goals, the mailbox and weekly review, and the title and badge collection no longer form one long list; the page remembers the last section.
 - The growth header no longer repeats the level or automatic title, keeping only the sheep name, personality, equipped title and badge. From Lv.10 onward a long-term goal explains that XP and levels keep accumulating even after every appearance is unlocked.

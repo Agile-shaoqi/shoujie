@@ -2952,6 +2952,16 @@ public final class Lang {
         ZH_EN.put("点按摸摸小羊，长按喂草", "Tap to pet the sheep, long-press to offer grass");
         ZH_EN.put("摸摸小羊", "Pet the sheep");
         ZH_EN.put("喂小羊吃草", "Offer grass to the sheep");
+        ZH_EN.put("轻声陪伴", "Gentle company");
+        ZH_EN.put("轻声陪伴：", "Gentle company: ");
+        ZH_EN.put("已开启", "On");
+        ZH_EN.put("已关闭", "Off");
+        ZH_EN.put("轻声陪伴已开启：不再自动轮换陪伴话语，结束通知只保留关键信息。",
+                "Gentle company is on: companionship speech no longer rotates, and end notifications keep only essential facts.");
+        ZH_EN.put("轻声陪伴已关闭：小羊会继续用来信和话语陪你。",
+                "Gentle company is off: the sheep will keep accompanying you with letters and speech.");
+        ZH_EN.put("数据与隐私：计划、打卡、专注记录和成长数据只保存在本机应用空间；自动备份保存在本机，手动或加密备份只写入你选择的位置。除手动检查、下载更新时访问 GitHub 外，守界不上传个人数据，也没有账号、广告或云同步。",
+                "Data & privacy: plans, check-ins, focus history and growth data stay in this app's private storage. Automatic backups stay on this device; manual or encrypted backups go only to the location you choose. Shoujie does not upload personal data and has no account, ads or cloud sync; it contacts GitHub only when you check for or download an update.");
 
     }
 

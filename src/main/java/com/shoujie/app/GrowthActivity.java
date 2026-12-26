@@ -46,6 +46,7 @@ public class GrowthActivity extends ShoujieActivity {
         @Override
         public void run() {
             if (scene == null) return;
+            if (!QuietMode.shouldCycleBubbles(QuietMode.gentle(GrowthActivity.this))) return;
             Growth.Snapshot s = Growth.snapshot(GrowthActivity.this);
             scene.setBubble(Growth.contextLine(GrowthActivity.this, s));
             bubbleHandler.postDelayed(this, 28000L);
@@ -110,7 +111,9 @@ public class GrowthActivity extends ShoujieActivity {
         populate();
         if (scene != null) scene.setActive(true);
         bubbleHandler.removeCallbacks(bubbleTicker);
-        bubbleHandler.postDelayed(bubbleTicker, 28000L);
+        if (QuietMode.shouldCycleBubbles(QuietMode.gentle(this))) {
+            bubbleHandler.postDelayed(bubbleTicker, 28000L);
+        }
     }
 
     @Override
@@ -221,13 +224,30 @@ public class GrowthActivity extends ShoujieActivity {
     }
 
     private void showGrowthMoreDialog() {
-        String[] items = {Lang.t("改名"), Lang.t("更换性格"), Lang.t("导出成长数据"), Lang.t("从 JSON 恢复成长")};
+        String[] items = {Lang.t("改名"), Lang.t("更换性格"),
+                Lang.t("轻声陪伴：") + (QuietMode.gentle(this) ? Lang.t("已开启") : Lang.t("已关闭")),
+                Lang.t("导出成长数据"), Lang.t("从 JSON 恢复成长")};
         new AppDialog.Builder(this)
                 .setTitle(Lang.t("更多"))
                 .setItems(items, (dialog, which) -> {
                     if (which == 0) showRenameDialog();
                     else if (which == 1) showPersonalityDialog();
-                    else if (which == 2) shareGrowthData();
+                    else if (which == 2) {
+                        boolean on = !QuietMode.gentle(this);
+                        QuietMode.setGentle(this, on);
+                        bubbleHandler.removeCallbacks(bubbleTicker);
+                        if (on) {
+                            if (scene != null) {
+                                scene.setBubble(Growth.contextLine(this, Growth.snapshot(this)));
+                            }
+                        } else {
+                            bubbleHandler.postDelayed(bubbleTicker, 28000L);
+                        }
+                        Toast.makeText(this, on
+                                ? Lang.t("轻声陪伴已开启：不再自动轮换陪伴话语，结束通知只保留关键信息。")
+                                : Lang.t("轻声陪伴已关闭：小羊会继续用来信和话语陪你。"),
+                                Toast.LENGTH_LONG).show();
+                    } else if (which == 3) shareGrowthData();
                     else chooseGrowthJson();
                 })
                 .setNegativeButton(Lang.t("取消"), null)
