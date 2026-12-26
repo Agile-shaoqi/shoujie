@@ -3550,9 +3550,13 @@ public class MainActivity extends ShoujieActivity {
     private void showOccurrenceActions(Db db, final Db.Occurrence o, final View card) {
         final boolean finished = Util.STATUS_DONE.equals(o.status)
                 || Util.STATUS_EARLY.equals(o.status);
+        final boolean carryable = !finished
+                && PlanCarryPolicy.isCarryable(o.status, o.timeType, o.templateId);
         String[] items = finished
                 ? new String[]{Lang.t("执行小结"), Lang.t("重新打开"), Lang.t("删除")}
-                : new String[]{Lang.t("估时与步骤"), Lang.t("顺延到明天"), Lang.t("删除")};
+                : carryable
+                ? new String[]{Lang.t("估时与步骤"), Lang.t("顺延到明天"), Lang.t("删除")}
+                : new String[]{Lang.t("估时与步骤"), Lang.t("删除")};
         new AppDialog.Builder(this)
                 .setTitle(o.title)
                 .setItems(items, (dialog, which) -> {
@@ -3560,13 +3564,15 @@ public class MainActivity extends ShoujieActivity {
                         showExecutionRecap(db, o);
                     } else if (!finished && which == 0) {
                         showPlanCoachDialog(db, o);
-                    } else if ((finished && which == 1) || (!finished && which == 1)) {
+                    } else if (finished && which == 1) {
                         if (finished) {
                             db.undoCompletion(o.id, o.timeType);
                             toast(Lang.t("已重新打开。"));
                             refreshCurrentTab();
                             WidgetSupport.updateAll(this);
-                        } else if (db.carryOccurrence(o.id)) {
+                        }
+                    } else if (!finished && carryable && which == 1) {
+                        if (db.carryOccurrence(o.id)) {
                             toast(Lang.t("已顺延到明天。"));
                             refreshCurrentTab();
                         } else {

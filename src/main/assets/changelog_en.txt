@@ -1,3 +1,8 @@
+﻿v3.2.2
+- Fixed duplicated calendar cards caused by Postpone overdue moving recurring plans and check-ins onto dates that already had their own copy. Bulk and single-item postpone now apply only to one-off, non-check-in plans; repeating items and check-ins no longer show the postpone action.
+- Database version 18 repairs existing pending rows: affected recurring plans and check-ins return to their original dates with template times restored, while genuine one-off plans are left untouched.
+- Added PlanCarryPolicyTest to lock down the postpone eligibility rules.
+
 v3.2.1
 - First-time setup and troubleshooting now use a complete wizard: accessibility, overlay, notification, exact alarm and battery optimization each explain why they matter and what degrades without them, with brand paths, one-tap settings jumps and a guard demo; the first-run intro can open it directly.
 - Plans are connected to execution: set estimated minutes and break a plan into steps; completed plans show an estimated-versus-actual recap, and overdue unfinished plans can be postponed to tomorrow in one tap.

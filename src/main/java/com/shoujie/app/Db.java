@@ -13,7 +13,7 @@ import java.util.Set;
 
 public class Db extends SQLiteOpenHelper {
     public static final String DB_NAME = "shoujie.db";
-    public static final int DB_VERSION = 17;
+    public static final int DB_VERSION = 18;
     private static final String SESSION_COLS =
             "id,occurrence_id,date,title,lock_mode,started_at,planned_end,accumulated," +
                     "segment_start,pause_until,status,ended_at,end_reason,note,interrupt_category";
@@ -329,6 +329,34 @@ public class Db extends SQLiteOpenHelper {
         if (oldVersion < 17) {
             createPlanCoachTables(db);
         }
+        if (oldVersion < 18) {
+            repairOverdueCarryover(db);
+        }
+    }
+
+    /**
+     * Put back recurring instances and check-ins that v3.2.1's bulk overdue reschedule
+     * mistakenly moved onto another date. Those rows already have their own generated copy
+     * there, which is what produced duplicated cards. Only genuine one-off plans stay moved.
+     */
+    private void repairOverdueCarryover(SQLiteDatabase db) {
+        db.execSQL("CREATE TEMP TABLE IF NOT EXISTS _carried_repair(" +
+                "id INTEGER PRIMARY KEY, old_date TEXT)");
+        db.execSQL("DELETE FROM _carried_repair");
+        db.execSQL("INSERT OR REPLACE INTO _carried_repair(id,old_date) " +
+                "SELECT id,carried_from FROM occurrences " +
+                "WHERE carried_from IS NOT NULL AND carried_from<>'' " +
+                "AND status='PENDING' AND (template_id>0 OR time_type='CHECKIN')");
+        // Restore the template's original slot for recurring plans whose time was overwritten
+        // by the bulk reschedule. Check-in rows have no meaningful time slot.
+        db.execSQL("UPDATE occurrences SET " +
+                "start_min=CASE WHEN template_id>0 THEN COALESCE((SELECT t.start_min FROM templates t WHERE t.id=occurrences.template_id),start_min) ELSE start_min END," +
+                "end_min=CASE WHEN template_id>0 THEN COALESCE((SELECT t.end_min FROM templates t WHERE t.id=occurrences.template_id),end_min) ELSE end_min END " +
+                "WHERE id IN (SELECT id FROM _carried_repair)");
+        db.execSQL("UPDATE occurrences SET date=(SELECT r.old_date FROM _carried_repair r WHERE r.id=occurrences.id)," +
+                "carried_from=NULL,reminded=0,remind_fired='' " +
+                "WHERE id IN (SELECT id FROM _carried_repair)");
+        db.execSQL("DROP TABLE IF EXISTS _carried_repair");
     }
 
     private void createPlanCoachTables(SQLiteDatabase db) {
@@ -1783,7 +1811,7 @@ public class Db extends SQLiteOpenHelper {
     /** Move a pending plan/check-in to the next day; returns false when it is not pending. */
     public boolean carryOccurrence(long id) {
         Occurrence o = getOccurrence(id);
-        if (o == null || !Util.STATUS_PENDING.equals(o.status)) return false;
+        if (o == null || !PlanCarryPolicy.isCarryable(o.status, o.timeType, o.templateId)) return false;
         String next = Util.shiftDate(o.date, 1);
         ContentValues v = new ContentValues();
         v.put("date", next);
@@ -1924,7 +1952,12 @@ public class Db extends SQLiteOpenHelper {
                         "FROM occurrences WHERE date<? AND status=? AND deleted_at IS NULL ORDER BY date,start_min,id",
                 new String[]{today, Util.STATUS_PENDING});
         try {
-            while (c.moveToNext()) pending.add(readOccurrence(c));
+            while (c.moveToNext()) {
+                Occurrence o = readOccurrence(c);
+                // Only one-off plans may be moved. A recurring/check-in row already has its
+                // own card on the following dates; moving it would duplicate the calendar.
+                if (PlanCarryPolicy.isCarryable(o.status, o.timeType, o.templateId)) pending.add(o);
+            }
         } finally {
             c.close();
         }
