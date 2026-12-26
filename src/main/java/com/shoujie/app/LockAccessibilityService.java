@@ -41,7 +41,16 @@ public class LockAccessibilityService extends AccessibilityService {
             } catch (Exception ignored) {
             }
             if (connected && handler != null) {
-                handler.postDelayed(this, 2000);
+                boolean activeLock = false;
+                try {
+                    Db.Session session = Db.get(LockAccessibilityService.this).activeSession();
+                    activeLock = session != null
+                            && LockManager.STATUS_ACTIVE.equals(session.status)
+                            && Util.isLockMode(session.lockMode);
+                } catch (Exception ignored) {
+                }
+                handler.postDelayed(this,
+                        PowerPolicy.accessibilityTickDelayMs(activeLock, LockOverlay.isShowing()));
             }
         }
     };

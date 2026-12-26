@@ -1,3 +1,8 @@
+v3.1.8
+- Lower idle polling: the home page now refreshes every 5 seconds instead of every second when no focus session is active, and unrelated tabs no longer poll every second. The accessibility fallback polls every 2 seconds only during an active lock session or a visible block overlay, otherwise every 5 seconds; scheduled reminders and locking stay intact.
+- Returning focus to Home or Me refreshes state immediately and resets the cadence so power saving does not leave stale UI.
+- Added PowerPolicyTest to lock the pacing rules down with checks; this is a battery-saving code change, not a claim of hardware power measurement.
+
 v3.1.7
 - Focus timer recovery: after a reboot, app upgrade or system time/time-zone change, an in-progress timed session gets its end alarm re-armed. Active sessions that already expired are finalized; paused and away sessions keep their own flow instead of stalling when the system drops alarms.
 - Growth → More now includes a Gentle company switch. When on, companionship speech stops rotating and end notifications keep only the factual focus result; lock, start and end alerts are never silenced.

@@ -158,10 +158,12 @@ public class MainActivity extends ShoujieActivity {
     private final Runnable liveTicker = new Runnable() {
         @Override
         public void run() {
+            boolean activeFocus = false;
             if (currentTab == 0 && homeView != null) {
                 LockManager.tickActive(MainActivity.this);
                 Db db = Db.get(MainActivity.this);
                 Db.Session s = db.activeSession();
+                activeFocus = s != null && LockManager.STATUS_ACTIVE.equals(s.status);
                 long sid = s == null ? -1 : s.id;
                 if (sid != lastSessionId) {
                     refreshHomeData();
@@ -173,7 +175,7 @@ public class MainActivity extends ShoujieActivity {
                     && Util.isFocusSettingsLocked(MainActivity.this) != focusSettingsLockedShown) {
                 refreshMe();
             }
-            handler.postDelayed(this, 1000);
+            handler.postDelayed(this, PowerPolicy.liveTickerDelayMs(currentTab, activeFocus));
         }
     };
     private final ShizukuAutoRestore.Callback shizukuCallback = new ShizukuAutoRestore.Callback() {
@@ -379,6 +381,7 @@ public class MainActivity extends ShoujieActivity {
         // 内部按 remind_fired / reminded 去重，不会重复通知。
         PlanReminders.catchUp(this);
         AutoBackup.maybeRun(this);
+        handler.removeCallbacks(liveTicker);
         handler.post(liveTicker);
         if (!splashActive) {
             if (guidePromptPending && !guidePromptShowing && !isGuideIntroSeen()) {
@@ -913,6 +916,10 @@ public class MainActivity extends ShoujieActivity {
 
     private void switchTab(int tab) {
         currentTab = tab;
+        if (activityResumed && handler != null) {
+            handler.removeCallbacks(liveTicker);
+            handler.post(liveTicker);
+        }
         View old = null;
         if (content.getChildCount() > 0) {
             while (content.getChildCount() > 1) content.removeViewAt(0);

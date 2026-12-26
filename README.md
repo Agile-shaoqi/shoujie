@@ -73,8 +73,8 @@ python3 tools/release_github.py --forget-token   # 需要时清除本机保存�
 
 ## 更新版本
 
-1. 编辑 `version.properties` 的 `VERSION_NAME`（如 `3.1.7`）和 `VERSION_CODE`（必须递增，如 `310`）。
-2. 在 `src/main/assets/changelog_zh.txt` 与 `changelog_en.txt` 顶部各加同名 `v3.1.7` 段。
+1. 编辑 `version.properties` 的 `VERSION_NAME`（如 `3.1.8`）和 `VERSION_CODE`（必须递增，如 `311`）。
+2. 在 `src/main/assets/changelog_zh.txt` 与 `changelog_en.txt` 顶部各加同名 `v3.1.8` 段。
 3. 运行 `./release.sh` 做本地验证，再运行 `./release.sh --publish`。
 
 版本只从 `version.properties` 读取；不需要在 `build.sh` 手改版本，APK 文件名自动为
@@ -90,6 +90,7 @@ python3 tools/release_github.py --forget-token   # 需要时清除本机保存�
 - `tests/GrowthTest.java`：等级阈值、阶段外观切换、下一阶段目标、摸摸/喂草每日上限；
   `tests/growth_asset_check.py`：176 张小羊阶段动作帧的尺寸、镜像与四档完整性。
 - `tests/SessionRecoveryTest.java`、`tests/QuietModeTest.java`：锁机结束闹钟的重启恢复决策，以及轻声陪伴不静音安全提醒、停止轮换话语的边界。
+- `tests/PowerPolicyTest.java`：首页、其他标签页与无障碍兜底服务的自适应轮询节奏。
 - `tools/adb_smoke.sh`：连接设备/模拟器后的冒烟检查（安装、冷启动、前台状态、截图、内存快照、崩溃扫描）；不消耗 CI 时间，也不替代真机测试。
 - `UI audit`、`Translation audit`、`Design audit`：更新页的新状态文字、文案和布局随工程审计一起运行。
 - 其余现有 Java/Python 测试与审计保持并纳入 `./tests/run-logic-tests.sh`。
