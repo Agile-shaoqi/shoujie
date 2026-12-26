@@ -1,3 +1,8 @@
+v3.2.0
+- Weekly growth goals: three small goals for focus minutes, completed plans and check-in days are derived from your current level and your actual weekly records. They reset every week and need no new data tables.
+- Review insights: a plain-language card points out the most frequent interruption, the strongest focus day in the last seven days and your plan completion pace, then suggests one small next step. Empty periods get only a gentle start.
+- Added GrowthGoalPolicyTest and ReviewInsightPolicyTest to lock down target thresholds, insight ordering and empty-data boundaries.
+
 v3.1.8
 - Lower idle polling: the home page now refreshes every 5 seconds instead of every second when no focus session is active, and unrelated tabs no longer poll every second. The accessibility fallback polls every 2 seconds only during an active lock session or a visible block overlay, otherwise every 5 seconds; scheduled reminders and locking stay intact.
 - Returning focus to Home or Me refreshes state immediately and resets the cadence so power saving does not leave stale UI.

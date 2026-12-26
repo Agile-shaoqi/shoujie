@@ -663,6 +663,72 @@ public class GrowthActivity extends ShoujieActivity {
         }
     }
 
+    private void renderWeeklyGoals(Growth.Snapshot s) {
+        LinearLayout box = (LinearLayout) findViewById(R.id.growth_week_goals);
+        if (box == null) return;
+        box.removeAllViews();
+        Growth.Period week = Growth.period(this, false);
+        java.util.List<GrowthGoalPolicy.Goal> goals = GrowthGoalPolicy.goals(
+                s.level, week.focusSeconds, week.planDone, week.checkinDone);
+        int completed = GrowthGoalPolicy.completedCount(goals);
+        TextView summary = (TextView) findViewById(R.id.growth_week_goal_summary);
+        if (summary != null) {
+            summary.setText(Lang.t("已达成 ") + completed + " / " + goals.size());
+        }
+        int accent = getColor(R.color.accent);
+        int muted = getColor(R.color.muted);
+        int ink = getColor(R.color.ink);
+        for (GrowthGoalPolicy.Goal goal : goals) {
+            boolean done = goal.isDone();
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, Util.dp(this, 4), 0, Util.dp(this, 4));
+
+            TextView dot = new TextView(this);
+            dot.setText("●");
+            dot.setTextSize(11f);
+            dot.setTextColor(done ? accent : muted);
+            LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            dotLp.rightMargin = Util.dp(this, 7);
+            row.addView(dot, dotLp);
+
+            TextView label = new TextView(this);
+            label.setTextSize(13f);
+            label.setTextColor(ink);
+            LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            row.addView(label, labelLp);
+
+            TextView status = new TextView(this);
+            status.setTextSize(11.5f);
+            status.setTextColor(done ? accent : muted);
+            row.addView(status);
+
+            if (goal.kind == GrowthGoalPolicy.KIND_FOCUS) {
+                int current = (int) (goal.current / 60L);
+                int target = (int) (goal.target / 60L);
+                label.setText(Lang.t("本周专注") + " · " + current + "/" + target
+                        + Lang.t(" 分钟"));
+                status.setText(done ? Lang.t("本周已达成")
+                        : Lang.t("还差 ") + ((goal.remaining() + 59L) / 60L)
+                        + Lang.t(" 分钟"));
+            } else if (goal.kind == GrowthGoalPolicy.KIND_PLANS) {
+                label.setText(Lang.t("完成计划") + " · " + goal.current + "/"
+                        + goal.target + Lang.t(" 项"));
+                status.setText(done ? Lang.t("本周已达成")
+                        : Lang.t("还差 ") + goal.remaining() + Lang.t(" 项"));
+            } else {
+                label.setText(Lang.t("坚持打卡") + " · " + goal.current + "/"
+                        + goal.target + Lang.t(" 次"));
+                status.setText(done ? Lang.t("本周已达成")
+                        : Lang.t("还差 ") + goal.remaining() + Lang.t(" 次"));
+            }
+            box.addView(row);
+        }
+    }
+
     private void populate() {
         Growth.ensureMonthlyLetter(this);
         Growth.Snapshot s = Growth.snapshot(this);
@@ -733,6 +799,7 @@ public class GrowthActivity extends ShoujieActivity {
         renderAchievements(s);
         refreshInboxSummary();
         renderWeeklyReview();
+        renderWeeklyGoals(s);
 
         LinearLayout milestones = (LinearLayout) findViewById(R.id.growth_milestones);
         if (milestones != null) {

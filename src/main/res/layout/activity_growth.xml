@@ -40,6 +40,15 @@
                 <com.shoujie.app.GrowthBarView android:id="@+id/growth_level_bar" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="8dp" />
                 <TextView android:id="@+id/growth_next_unlock" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:text="下一目标：Lv.3 听见你啦 · 还差 500 经验，解锁苔绿项圈与小铜铃" android:textColor="@color/muted" android:textSize="11.5sp" />
             </LinearLayout>
+            <LinearLayout android:id="@+id/growth_week_goal_card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:background="@drawable/bg_card" android:orientation="vertical" android:padding="16dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="本周成长目标" android:textColor="@color/ink" android:textSize="14sp" android:textStyle="bold" />
+                    <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                    <TextView android:id="@+id/growth_week_goal_summary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="@color/accent_dark" android:textSize="11.5sp" />
+                </LinearLayout>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="完成后会留在这周的成长记录里，下周自动重新开始。" android:textColor="@color/muted" android:textSize="11.5sp" />
+                <LinearLayout android:id="@+id/growth_week_goals" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="vertical" />
+            </LinearLayout>
             <LinearLayout android:id="@+id/growth_longterm_card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:background="@drawable/bg_card" android:orientation="vertical" android:padding="16dp">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="更远的成长" android:textColor="@color/muted" android:textSize="13sp" />
                 <TextView android:id="@+id/growth_longterm" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="@color/ink" android:textSize="13sp" android:lineSpacingMultiplier="1.1" />

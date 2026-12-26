@@ -21,6 +21,33 @@ public final class Lang {
     private static Context app;
 
     static {
+        ZH_EN.put("本期洞察", "Insights for this period");
+        ZH_EN.put("先从一段 10 分钟的小专注开始，今天就有了一条自己的记录。", "Start with one 10-minute focus session; today will have a record of its own.");
+        ZH_EN.put("本期最常见的打断是 ", "The most frequent interruption in this period is ");
+        ZH_EN.put("，占 ", ", taking up ");
+        ZH_EN.put(" 次）。下次开始前，先把它挪远一点。", " times). Before starting next time, move it a little farther away.");
+        ZH_EN.put("近 7 天里，", "Over the last 7 days, ");
+        ZH_EN.put(" 的专注最长（", " has the longest focus (");
+        ZH_EN.put("），占这 7 天专注的 ", "), making up ");
+        ZH_EN.put("%。把需要完整时段的事放在这一天试试。", "% of focus in these 7 days. Try scheduling work that needs a full block on this day.");
+        ZH_EN.put("计划完成率 ", "Plan completion rate: ");
+        ZH_EN.put("）。这个节奏可以保持，不必额外加量。", "). This pace is worth keeping; there is no need to add more.");
+        ZH_EN.put("）。下次试着少排一两件事，把时间留给最重要的那件。", "). Next time, plan one or two fewer things and save time for what matters most.");
+        ZH_EN.put("本周有 ", "This week has ");
+        ZH_EN.put(" 天留下了专注记录。节奏在变稳，也记得给自己留一点恢复时间。", " days with focus records. Your rhythm is settling; remember to leave some time to recover.");
+        ZH_EN.put("本周已有 ", "This week already has ");
+        ZH_EN.put(" 天留下专注记录。先争取每天专注 5 分钟，连续性比时长更重要。", " days with focus records. Aim for 5 minutes a day first; consistency matters more than duration.");
+        ZH_EN.put("本周成长目标", "This week’s growth goals");
+        ZH_EN.put("完成后会留在这周的成长记录里，下周自动重新开始。", "Completed goals count toward this week’s growth record and restart automatically next week.");
+        ZH_EN.put("已达成 ", "Completed ");
+        ZH_EN.put("还差 ", "Remaining ");
+        ZH_EN.put(" 项", " items");
+        ZH_EN.put("本周已达成", "Done this week");
+        ZH_EN.put("本周专注", "Focus this week");
+        ZH_EN.put("坚持打卡", "Check in");
+        XML_ZH_EN.put("本期洞察", "Insights for this period");
+        XML_ZH_EN.put("本周成长目标", "This week’s growth goals");
+        XML_ZH_EN.put("完成后会留在这周的成长记录里，下周自动重新开始。", "Completed goals count toward this week’s growth record and restart automatically next week.");
         ZH_EN.put("下载中 ", "Downloading ");
         ZH_EN.put("下载中…", "Downloading…");
         ZH_EN.put("下载并安装", "Download and install");

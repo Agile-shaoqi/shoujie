@@ -28,6 +28,8 @@ java -cp "build/test-classes${CP_SEP}build/classes${CP_SEP}$PLATFORM" GrowthTest
 java -cp "build/test-classes${CP_SEP}build/classes${CP_SEP}$PLATFORM" SessionRecoveryTest
 java -cp "build/test-classes${CP_SEP}build/classes${CP_SEP}$PLATFORM" QuietModeTest
 java -cp "build/test-classes${CP_SEP}build/classes${CP_SEP}$PLATFORM" PowerPolicyTest
+java -cp "build/test-classes${CP_SEP}build/classes${CP_SEP}$PLATFORM" GrowthGoalPolicyTest
+java -cp "build/test-classes${CP_SEP}build/classes${CP_SEP}$PLATFORM" ReviewInsightPolicyTest
 java -cp "build/test-classes${CP_SEP}build/classes${CP_SEP}$PLATFORM" com.shoujie.app.AutoBackupTest
 java -cp "build/test-classes${CP_SEP}build/classes${CP_SEP}$PLATFORM" com.shoujie.app.UpdatePolicyTest
 "$PY" tests/test_migration.py

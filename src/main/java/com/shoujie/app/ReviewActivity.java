@@ -174,14 +174,20 @@ public class ReviewActivity extends ShoujieActivity {
         LinearLayout interruptionBox = (LinearLayout) reviewView.findViewById(R.id.review_interruptions);
         TextView interruptionTitle = (TextView) reviewView.findViewById(R.id.review_interruption_title);
         TextView interruptionEmpty = (TextView) reviewView.findViewById(R.id.review_interruptions_empty);
+        int interruptionTotal = 0;
+        String topInterruptCategory = "";
+        int topInterruptCount = 0;
         if (interruptionBox != null) {
             interruptionBox.removeAllViews();
-            int interruptionTotal = 0;
             List<Db.InterruptionStat> interruptionRows = new ArrayList<>();
             for (Db.InterruptionStat s : db.interruptionStats(from, today)) {
                 if (s.count <= 0 || FocusFlow.CAT_ON_PLAN.equals(s.category)) continue;
                 interruptionRows.add(s);
                 interruptionTotal += s.count;
+            }
+            if (!interruptionRows.isEmpty()) {
+                topInterruptCategory = interruptionRows.get(0).category;
+                topInterruptCount = interruptionRows.get(0).count;
             }
             if (interruptionTitle != null) {
                 interruptionTitle.setText(Lang.t("中断原因") + Lang.t(" · 共 ")
@@ -221,6 +227,26 @@ public class ReviewActivity extends ShoujieActivity {
             barLabels[i] = i == 6 ? Lang.t("今天") : Util.weekdayShort(date);
             barValues[i] = daily.containsKey(date) ? daily.get(date) : 0L;
         }
+        int activeDays = 0;
+        for (long value : daily.values()) if (value > 0L) activeDays++;
+        List<ReviewInsightPolicy.Insight> insights = ReviewInsightPolicy.build(
+                w, locked, total, done, topInterruptCategory, topInterruptCount,
+                interruptionTotal, barValues, activeDays);
+        View insightCard = reviewView.findViewById(R.id.review_insight_card);
+        TextView insightText = (TextView) reviewView.findViewById(R.id.review_insight_text);
+        if (insightCard != null && insightText != null) {
+            if (insights.isEmpty()) {
+                insightCard.setVisibility(View.GONE);
+            } else {
+                insightCard.setVisibility(View.VISIBLE);
+                StringBuilder lines = new StringBuilder();
+                for (int i = 0; i < insights.size(); i++) {
+                    if (i > 0) lines.append('\n');
+                    lines.append("● ").append(insightText(insights.get(i), today));
+                }
+                insightText.setText(lines.toString());
+            }
+        }
         FocusBarChartView barChart = (FocusBarChartView) reviewView.findViewById(R.id.review_bar_chart);
         barChart.setData(barLabels, barValues, chartColors, true);
         FocusDonutView donut = (FocusDonutView) reviewView.findViewById(R.id.review_donut);
@@ -234,6 +260,37 @@ public class ReviewActivity extends ShoujieActivity {
     private void stylePeriod(TextView tv, boolean selected) {
         tv.setBackgroundResource(selected ? R.drawable.bg_button_soft : R.drawable.bg_button_secondary);
         tv.setTextColor(getColor(selected ? R.color.accent_dark : R.color.ink));
+    }
+
+    private String insightText(ReviewInsightPolicy.Insight ins, String today) {
+        switch (ins.type) {
+            case ReviewInsightPolicy.TYPE_NO_FOCUS:
+                return Lang.t("先从一段 10 分钟的小专注开始，今天就有了一条自己的记录。");
+            case ReviewInsightPolicy.TYPE_INTERRUPTION:
+                return Lang.t("本期最常见的打断是 ") + FocusFlow.label(ins.category)
+                        + Lang.t("，占 ") + ins.percent + "%（" + ins.value + "/"
+                        + ins.total + Lang.t(" 次）。下次开始前，先把它挪远一点。");
+            case ReviewInsightPolicy.TYPE_PEAK_DAY:
+                String dayLabel = ins.dayIndex == 6 ? Lang.t("今天")
+                        : Util.weekdayShort(Util.shiftDate(today, -6 + ins.dayIndex));
+                return Lang.t("近 7 天里，") + Lang.t(dayLabel)
+                        + Lang.t(" 的专注最长（") + Util.formatDurationShort(ins.value)
+                        + Lang.t("），占这 7 天专注的 ") + ins.percent
+                        + Lang.t("%。把需要完整时段的事放在这一天试试。");
+            case ReviewInsightPolicy.TYPE_PLAN_STRENGTH:
+                return Lang.t("计划完成率 ") + ins.percent + "%（" + ins.value + "/"
+                        + ins.total + Lang.t("）。这个节奏可以保持，不必额外加量。");
+            case ReviewInsightPolicy.TYPE_PLAN_ADJUST:
+                return Lang.t("计划完成率 ") + ins.percent + "%（" + ins.value + "/"
+                        + ins.total + Lang.t("）。下次试着少排一两件事，把时间留给最重要的那件。");
+            case ReviewInsightPolicy.TYPE_STEADY:
+                return Lang.t("本周有 ") + ins.value
+                        + Lang.t(" 天留下了专注记录。节奏在变稳，也记得给自己留一点恢复时间。");
+            case ReviewInsightPolicy.TYPE_SMALL_START:
+            default:
+                return Lang.t("本周已有 ") + ins.value
+                        + Lang.t(" 天留下专注记录。先争取每天专注 5 分钟，连续性比时长更重要。");
+        }
     }
 
     private int dp(int v) {
