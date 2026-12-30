@@ -24,14 +24,16 @@ public class ShareCardActivity extends ShoujieActivity {
     public static final String EXTRA_PERIOD = "period";
     public static final String PERIOD_WEEK = "week";
     public static final String PERIOD_MONTH = "month";
+    public static final String PERIOD_YEAR = "year";
     public static final String EXTRA_GROWTH = "growth";
 
-    private boolean month;
+    private int mode;
     private boolean growth;
     private Bitmap previewBitmap;
     private ImageView previewView;
     private TextView weekButton;
     private TextView monthButton;
+    private TextView yearButton;
     private TextView statusView;
 
     /** 从「我的」页启动时使用：默认本周，month=true 打开本月。 */
@@ -55,27 +57,30 @@ public class ShareCardActivity extends ShoujieActivity {
         setContentView(R.layout.activity_share_card);
         Skin.applySecondaryWindow(this);
         Intent intent = getIntent();
-        if (intent != null && PERIOD_MONTH.equals(intent.getStringExtra(EXTRA_PERIOD))) {
-            month = true;
+        if (intent != null) {
+            if (PERIOD_YEAR.equals(intent.getStringExtra(EXTRA_PERIOD))) mode = 2;
+            else if (PERIOD_MONTH.equals(intent.getStringExtra(EXTRA_PERIOD))) mode = 1;
         }
         growth = intent != null && intent.getBooleanExtra(EXTRA_GROWTH, false);
+        if (!growth && mode > 1) mode = 1;
         if (savedInstanceState != null) {
-            month = savedInstanceState.getBoolean("month", month);
+            mode = savedInstanceState.getInt("mode", mode);
         }
         previewView = (ImageView) findViewById(R.id.share_preview);
         weekButton = (TextView) findViewById(R.id.share_week);
         monthButton = (TextView) findViewById(R.id.share_month);
+        yearButton = (TextView) findViewById(R.id.share_year);
         statusView = (TextView) findViewById(R.id.share_status);
         if (growth) {
             TextView titleView = (TextView) findViewById(R.id.share_title);
             if (titleView != null) {
-                titleView.setText(Lang.isEnglish() ? "Sheep report" : Lang.t("小羊成长周报"));
+                titleView.setText(Lang.t("小羊成长小报"));
                 if (Lang.isEnglish()) titleView.setTextSize(22);
             }
             TextView subtitleView = (TextView) findViewById(R.id.share_subtitle);
-            if (subtitleView != null) subtitleView.setText(Lang.t("把这一周小羊的成长，做成一张图。"));
+            if (subtitleView != null) subtitleView.setText(Lang.t("把小羊这一段时间的成长，做成一张图。"));
             TextView definitionView = (TextView) findViewById(R.id.share_definition);
-            if (definitionView != null) definitionView.setText(Lang.t("口径：总时长、完成计划和打卡为本周期内的成长事件；活跃天数为有成长事件的天数；连续成长截至今天（今天没有则算到昨天）。"));
+            if (definitionView != null) definitionView.setText(Lang.t("口径：按周、月或本年统计成长事件；活跃天数为有成长事件的天数；连续成长截至今天。")); 
             if (previewView != null) previewView.setContentDescription(Lang.t("小羊成长周报预览图"));
             View shareBtn = findViewById(R.id.share_send);
             if (shareBtn != null) shareBtn.setContentDescription(Lang.t("分享小羊成长周报图片"));
@@ -93,8 +98,8 @@ public class ShareCardActivity extends ShoujieActivity {
             weekButton.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    if (month) {
-                        month = false;
+                    if (mode != 0) {
+                        mode = 0;
                         render();
                     }
                 }
@@ -104,8 +109,20 @@ public class ShareCardActivity extends ShoujieActivity {
             monthButton.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    if (!month) {
-                        month = true;
+                    if (mode != 1) {
+                        mode = 1;
+                        render();
+                    }
+                }
+            });
+        }
+        if (yearButton != null) {
+            yearButton.setVisibility(growth ? View.VISIBLE : View.GONE);
+            yearButton.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (mode != 2 && growth) {
+                        mode = 2;
                         render();
                     }
                 }
@@ -133,7 +150,7 @@ public class ShareCardActivity extends ShoujieActivity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        if (outState != null) outState.putBoolean("month", month);
+        if (outState != null) outState.putInt("mode", mode);
     }
 
     @Override
@@ -149,7 +166,7 @@ public class ShareCardActivity extends ShoujieActivity {
     private void render() {
         stylePeriods();
         try {
-            Bitmap bmp = growth ? GrowthReportCard.render(this, month) : WeeklyReportCard.render(this, month);
+            Bitmap bmp = growth ? GrowthReportCard.render(this, mode) : WeeklyReportCard.render(this, mode == 1);
             if (bmp == null) {
                 setStatus(Lang.t("生成图片失败，请稍后重试。"));
                 return;
@@ -159,10 +176,11 @@ public class ShareCardActivity extends ShoujieActivity {
             previewView.setImageBitmap(bmp);
             if (old != null && old != bmp) old.recycle();
             if (growth) {
-                setStatus(month ? Lang.t("已生成本月成长分享图（1080 × 1350）")
-                        : Lang.t("已生成本周成长分享图（1080 × 1350）"));
+                String label = mode == 2 ? Lang.t("今年的成长年报")
+                        : (mode == 1 ? Lang.t("本月成长月报") : Lang.t("本周成长周报"));
+                setStatus(Lang.t("已生成") + label + Lang.t("（1080 × 1350）"));
             } else {
-                setStatus(month ? Lang.t("已生成本月分享图（1080 × 1350）")
+                setStatus(mode == 1 ? Lang.t("已生成本月分享图（1080 × 1350）")
                         : Lang.t("已生成本周分享图（1080 × 1350）"));
             }
         } catch (Exception e) {
@@ -172,8 +190,9 @@ public class ShareCardActivity extends ShoujieActivity {
     }
 
     private void stylePeriods() {
-        if (weekButton != null) stylePeriod(weekButton, !month);
-        if (monthButton != null) stylePeriod(monthButton, month);
+        if (weekButton != null) stylePeriod(weekButton, mode == 0);
+        if (monthButton != null) stylePeriod(monthButton, mode == 1);
+        if (yearButton != null) stylePeriod(yearButton, mode == 2);
     }
 
     private void stylePeriod(TextView tv, boolean selected) {
@@ -199,8 +218,8 @@ public class ShareCardActivity extends ShoujieActivity {
         }
         try {
             File file = growth
-                    ? ShareFileProvider.growthReportFile(this, month, Util.today())
-                    : ShareFileProvider.reportFile(this, month, Util.today());
+                    ? ShareFileProvider.growthReportFile(this, mode, Util.today())
+                    : ShareFileProvider.reportFile(this, mode == 1, Util.today());
             writePng(bmp, file);
             cleanupOld(file);
             Uri uri = ShareFileProvider.uriFor(this, file);
@@ -209,7 +228,7 @@ public class ShareCardActivity extends ShoujieActivity {
             send.setType("image/png");
             send.putExtra(Intent.EXTRA_STREAM, uri);
             send.putExtra(Intent.EXTRA_SUBJECT, growth
-                    ? GrowthReportCard.title(month) : WeeklyReportCard.title(month));
+                    ? GrowthReportCard.title(mode) : WeeklyReportCard.title(mode == 1));
             send.setClipData(ClipData.newRawUri("report", uri));
             send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             Intent chooser = Intent.createChooser(send, Lang.t("分享图片"));

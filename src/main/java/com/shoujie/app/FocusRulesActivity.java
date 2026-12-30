@@ -39,6 +39,8 @@ public class FocusRulesActivity extends ShoujieActivity {
     private LinearLayout ruleList;
     private TextView pauseSummary;
     private TextView pauseNote;
+    private LinearLayout pauseDetails;
+    private TextView pauseDetailsToggle;
     private Switch pauseSwitch;
     private CheckBox quietCheck;
     private RadioGroup secondsGroup;
@@ -63,6 +65,7 @@ public class FocusRulesActivity extends ShoujieActivity {
         buildPauseCard();
         buildQuotaCard();
         buildRuleCard();
+        buildThoughtInboxCard();
         setContentView(scroll);
         Ui.bindPressAnimations(scroll);
         Skin.applyAccentToView(this, scroll);
@@ -86,6 +89,20 @@ public class FocusRulesActivity extends ShoujieActivity {
         refreshPause();
         renderQuotas();
         renderRules();
+    }
+
+    private void buildThoughtInboxCard() {
+        LinearLayout card = card();
+        TextView title = text(Lang.t("分心念头暂存箱"), 18, palette.ink);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        card.addView(title);
+        TextView note = text(Lang.t("专注时想到别的事，先记一句，不打断计时；结束后再回来看。"), 14, palette.muted);
+        note.setPadding(0, dp(4), 0, dp(8));
+        card.addView(note);
+        int count = ThoughtInbox.pendingCount(this);
+        card.addView(action(count > 0 ? Lang.t("打开暂存箱（") + count + Lang.t(" 条）") : Lang.t("打开暂存箱"),
+                palette.accentSoft, palette.accentText, v -> startActivity(ThoughtInboxActivity.intent(this))));
+        root.addView(card);
     }
 
     private void buildHeader() {
@@ -128,12 +145,22 @@ public class FocusRulesActivity extends ShoujieActivity {
         card.addView(pauseSummary);
         card.addView(action(Lang.t("选择会先暂停的应用"), palette.accentSoft, palette.accentText,
                 v -> pickApps(REQ_PAUSE_APPS, FocusBoundaryStore.pausePackagesCsv(this))));
+        pauseDetailsToggle = smallAction(Lang.t("调整夜间隔音与停顿时长"), v -> {
+            boolean show = pauseDetails.getVisibility() != View.VISIBLE;
+            FoldAnim.setExpanded(pauseDetails, show, true, 180);
+            pauseDetailsToggle.setText(show ? Lang.t("收起停顿细节") : Lang.t("调整夜间隔音与停顿时长"));
+        });
+        card.addView(pauseDetailsToggle);
+        pauseDetails = new LinearLayout(this);
+        pauseDetails.setOrientation(LinearLayout.VERTICAL);
+        pauseDetails.setVisibility(View.GONE);
+        card.addView(pauseDetails);
         quietCheck = new CheckBox(this);
         quietCheck.setText(Lang.t("22:00–07:00 不弹出暂停，只安静记录"));
         quietCheck.setTextColor(palette.soft);
         quietCheck.setTextSize(13);
         quietCheck.setPadding(0, dp(4), 0, 0);
-        card.addView(quietCheck);
+        pauseDetails.addView(quietCheck);
         LinearLayout secondsRow = new LinearLayout(this);
         secondsRow.setGravity(Gravity.CENTER_VERTICAL);
         secondsRow.setPadding(0, dp(4), 0, 0);
@@ -144,10 +171,10 @@ public class FocusRulesActivity extends ShoujieActivity {
         secondsGroup.addView(secondButton(3));
         secondsGroup.addView(secondButton(5));
         secondsRow.addView(secondsGroup);
-        card.addView(secondsRow);
+        pauseDetails.addView(secondsRow);
         pauseNote = text("", 13, palette.muted);
         pauseNote.setPadding(0, dp(8), 0, 0);
-        card.addView(pauseNote);
+        pauseDetails.addView(pauseNote);
         root.addView(card);
     }
 

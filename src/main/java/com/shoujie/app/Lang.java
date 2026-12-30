@@ -22,6 +22,44 @@ public final class Lang {
 
     static {
         // Gentle boundaries: pause before distracting apps, daily allowances and scheduled focus cues.
+        // Thought inbox, wardrobe and yearly growth report.
+        ZH_EN.put("分心念头暂存箱", "Distraction thought inbox");
+        ZH_EN.put("专注时想到别的事，先记一句，不打断计时；结束后再回来看。", "If something crosses your mind during focus, jot it down without stopping the timer and revisit it afterwards.");
+        ZH_EN.put("打开暂存箱（", "Open inbox (");
+        ZH_EN.put("打开暂存箱", "Open inbox");
+        ZH_EN.put("调整夜间隔音与停顿时长", "Adjust quiet hours and pause length");
+        ZH_EN.put("收起停顿细节", "Hide pause details");
+        ZH_EN.put("小羊把这段专注收好了，成长仍在累积。", "Your sheep kept this focus session. Growth keeps adding up.");
+        ZH_EN.put("小羊把这段专注收好了，距 Lv.", "Your sheep kept this focus session. Lv. ");
+        ZH_EN.put(" 新外观还差 ", " new look: XP remaining ");
+        ZH_EN.put(" 经验。", " XP.");
+        ZH_EN.put("小羊衣柜", "Sheep wardrobe");
+        ZH_EN.put("跟随当前等级（", "Follow current level (");
+        ZH_EN.put("已解锁的外观可自由穿戴。换成当前等级以下的配饰，不会影响等级与成长。", "You can wear any unlocked look. Wearing an earlier look does not affect your level or growth.");
+        ZH_EN.put("守界 · 小羊成长年报", "Shoujie · Year in Review");
+        ZH_EN.put("记个念头", "Log a thought");
+        ZH_EN.put(" 个念头待处理", " thoughts to revisit");
+        ZH_EN.put("小羊成长小报", "Sheep growth report");
+        ZH_EN.put("把小羊这一段时间的成长，做成一张图。", "Turn this chapter of your sheep's growth into a shareable image.");
+        ZH_EN.put("口径：按周、月或本年统计成长事件；活跃天数为有成长事件的天数；连续成长截至今天。", "Scope: growth events for the week, month, or year; active days are days with growth events; streak is calculated through today.");
+        ZH_EN.put("今年的成长年报", "This year's growth report");
+        ZH_EN.put("本月成长月报", "This month's growth report");
+        ZH_EN.put("本周成长周报", "This week's growth report");
+        ZH_EN.put("已生成", "Generated");
+        ZH_EN.put("念头暂存箱", "Thought inbox");
+        ZH_EN.put("先把念头放在这里，不用马上处理。专注结束后再决定做不做。", "Leave a thought here for now. Decide whether to act on it after focus.");
+        ZH_EN.put("现在闪过什么念头？只写一句就够。", "What crossed your mind? One line is enough.");
+        ZH_EN.put("收好，继续专注", "Capture it and keep focusing");
+        ZH_EN.put("收好这个念头", "Capture this thought");
+        ZH_EN.put("写一句此刻的念头，再收好它。", "Write one line about what crossed your mind, then capture it.");
+        ZH_EN.put("念头已收好，回去继续专注吧。", "Thought captured. Head back and keep focusing.");
+        ZH_EN.put("现在没有待处理的念头。", "No thoughts waiting for you right now.");
+        ZH_EN.put(" 个念头，留到专注结束后再看。", " thoughts saved for after focus.");
+        ZH_EN.put("专注时想到什么，就先放在这里。\n不打断，也不弄丢。", "When something crosses your mind during focus, park it here.\nNo interruption, and nothing gets lost.");
+        ZH_EN.put("处理好了", "Done with it");
+        ZH_EN.put("放下它", "Let it go");
+        ZH_EN.put("备份文件校验失败，文件可能未完整复制", "Backup verification failed; the file may be incomplete.");
+        ZH_EN.put("换机或卸载前，请先导出一份备份并保存到本机以外；卸载会清除应用内的自动备份。", "Before switching phones or uninstalling, export a backup outside this device; uninstalling clears automatic backups kept in the app.");
         ZH_EN.put("定时专注", "Scheduled focus");
         ZH_EN.put("定时专注提醒", "Scheduled focus reminders");
         ZH_EN.put("该专注了", "It's time to focus");

@@ -40,6 +40,10 @@
             android:name=".FocusRulesActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
+        <activity
+            android:name=".ThoughtInboxActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
 
         <activity
             android:name=".MainActivity"

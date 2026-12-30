@@ -24,11 +24,20 @@ public final class GrowthReportCard {
     private GrowthReportCard() {}
 
     public static String title(boolean month) {
-        return Lang.t(month ? "守界 · 小羊成长月报" : "守界 · 小羊成长周报");
+        return title(month ? 1 : 0);
+    }
+
+    public static String title(int mode) {
+        if (mode >= 2) return Lang.t("守界 · 小羊成长年报");
+        return Lang.t(mode == 1 ? "守界 · 小羊成长月报" : "守界 · 小羊成长周报");
     }
 
     public static Bitmap render(Context context, boolean month) {
-        return render(context, Growth.period(context, month));
+        return render(context, Growth.period(context, month ? 1 : 0));
+    }
+
+    public static Bitmap render(Context context, int mode) {
+        return render(context, Growth.period(context, mode));
     }
 
     public static Bitmap render(Context context, Growth.Period report) {

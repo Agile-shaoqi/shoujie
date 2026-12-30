@@ -5101,6 +5101,15 @@ public class MainActivity extends ShoujieActivity {
         status.setTextSize(13f);
         status.setTextColor(p.muted);
         root.addView(status);
+        TextView migrationNote = new TextView(this);
+        migrationNote.setText(Lang.t("换机或卸载前，请先导出一份备份并保存到本机以外；卸载会清除应用内的自动备份。"));
+        migrationNote.setTextSize(12f);
+        migrationNote.setTextColor(p.accentText);
+        migrationNote.setLineSpacing(dp(2), 1f);
+        LinearLayout.LayoutParams migrationLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        migrationLp.topMargin = dp(6);
+        root.addView(migrationNote, migrationLp);
 
         addBackupSection(root, Lang.t("数据备份"), p, 14);
         addBackupButtonRow(root,

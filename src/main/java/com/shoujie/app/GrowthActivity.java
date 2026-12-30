@@ -225,6 +225,7 @@ public class GrowthActivity extends ShoujieActivity {
 
     private void showGrowthMoreDialog() {
         String[] items = {Lang.t("改名"), Lang.t("更换性格"),
+                Lang.t("小羊衣柜"),
                 Lang.t("轻声陪伴：") + (QuietMode.gentle(this) ? Lang.t("已开启") : Lang.t("已关闭")),
                 Lang.t("导出成长数据"), Lang.t("从 JSON 恢复成长")};
         new AppDialog.Builder(this)
@@ -232,7 +233,8 @@ public class GrowthActivity extends ShoujieActivity {
                 .setItems(items, (dialog, which) -> {
                     if (which == 0) showRenameDialog();
                     else if (which == 1) showPersonalityDialog();
-                    else if (which == 2) {
+                    else if (which == 2) showWardrobeDialog();
+                    else if (which == 3) {
                         boolean on = !QuietMode.gentle(this);
                         QuietMode.setGentle(this, on);
                         bubbleHandler.removeCallbacks(bubbleTicker);
@@ -247,8 +249,35 @@ public class GrowthActivity extends ShoujieActivity {
                                 ? Lang.t("轻声陪伴已开启：不再自动轮换陪伴话语，结束通知只保留关键信息。")
                                 : Lang.t("轻声陪伴已关闭：小羊会继续用来信和话语陪你。"),
                                 Toast.LENGTH_LONG).show();
-                    } else if (which == 3) shareGrowthData();
+                    } else if (which == 4) shareGrowthData();
                     else chooseGrowthJson();
+                })
+                .setNegativeButton(Lang.t("取消"), null)
+                .show();
+    }
+
+    private void showWardrobeDialog() {
+        final int[] stages = {0, 1, 3, 5, 10};
+        int unlocked = Growth.unlockedOutfitMax(this);
+        int chosen = Growth.outfitChoice(this);
+        final java.util.List<Integer> options = new java.util.ArrayList<>();
+        final java.util.List<String> labels = new java.util.ArrayList<>();
+        labels.add(Lang.t("跟随当前等级（") + Growth.stageName(Growth.levelForExp(Growth.totalExp(this))) + "）");
+        options.add(0);
+        for (int stage : stages) {
+            if (stage <= 0 || stage > unlocked) continue;
+            labels.add("Lv." + stage + " · " + Growth.stageName(stage));
+            options.add(stage);
+        }
+        int checked = 0;
+        for (int i = 0; i < options.size(); i++) if (options.get(i) == chosen) checked = i;
+        new AppDialog.Builder(this)
+                .setTitle(Lang.t("小羊衣柜"))
+                .setMessage(Lang.t("已解锁的外观可自由穿戴。换成当前等级以下的配饰，不会影响等级与成长。"))
+                .setSingleChoiceItems(labels.toArray(new CharSequence[0]), checked, (dialog, which) -> {
+                    Growth.setOutfitChoice(this, options.get(which));
+                    dialog.dismiss();
+                    recreate();
                 })
                 .setNegativeButton(Lang.t("取消"), null)
                 .show();

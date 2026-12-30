@@ -25,10 +25,12 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -234,6 +236,7 @@ public final class BackupManager {
             JSONObject manifest = new JSONObject(readText(manifestFile));
             if (manifest.optInt("format", 0) != FORMAT) throw new IOException(Lang.t("无法识别的备份格式"));
             if (manifest.optInt("dbVersion", 0) > Db.DB_VERSION) throw new IOException(Lang.t("备份数据库版本较新，请先升级应用"));
+            verifyChecksums(staging, manifest);
             File dbStage = new File(staging, DB_ENTRY);
             if (!dbStage.isFile()) throw new IOException(Lang.t("备份中缺少数据库文件"));
             validateDatabase(dbStage);
@@ -615,7 +618,12 @@ public final class BackupManager {
                 manifest.put("createdAt", System.currentTimeMillis());
                 manifest.put("proofCount", mediaCount);
                 manifest.put("failedProofs", failedIds);
-                manifest.put("futureCoverCount", futureCoverCount);
+            manifest.put("futureCoverCount", futureCoverCount);
+            JSONObject checksums = new JSONObject();
+            checksums.put(DB_ENTRY, sha256File(dbFile));
+            if (prefsFile.isFile()) checksums.put(PREF_ENTRY, sha256File(prefsFile));
+            if (bgFile.isFile()) checksums.put(BACKGROUND_ENTRY, sha256File(bgFile));
+            manifest.put("checksums", checksums);
                 try {
                     PackageInfo pi = app.getPackageManager().getPackageInfo(app.getPackageName(), 0);
                     manifest.put("versionName", pi.versionName);
@@ -694,6 +702,7 @@ public final class BackupManager {
             if (manifestDb > Db.DB_VERSION) {
                 throw new IOException(Lang.t("备份数据库版本较新，请先升级应用"));
             }
+            verifyChecksums(staging, manifest);
             File dbStage = new File(staging, DB_ENTRY);
             if (!dbStage.isFile()) throw new IOException(Lang.t("备份中缺少数据库文件"));
             validateDatabase(dbStage);
@@ -770,6 +779,36 @@ public final class BackupManager {
             } catch (Exception ignored) {
             }
         }
+    }
+
+    /** New backups carry SHA-256 for the files that become live app data. Old backups skip this. */
+    private static void verifyChecksums(File staging, JSONObject manifest) throws Exception {
+        JSONObject sums = manifest.optJSONObject("checksums");
+        if (sums == null) return;
+        Iterator<String> names = sums.keys();
+        while (names.hasNext()) {
+            String name = names.next();
+            if (!DB_ENTRY.equals(name) && !PREF_ENTRY.equals(name) && !BACKGROUND_ENTRY.equals(name)) {
+                continue;
+            }
+            File file = new File(staging, name);
+            String expected = sums.optString(name, "");
+            if (!file.isFile() || expected.isEmpty() || !expected.equalsIgnoreCase(sha256File(file))) {
+                throw new IOException(Lang.t("备份文件校验失败，文件可能未完整复制"));
+            }
+        }
+    }
+
+    private static String sha256File(File file) throws Exception {
+        MessageDigest md = MessageDigest.getInstance("SHA-256");
+        try (InputStream in = new FileInputStream(file)) {
+            byte[] buffer = new byte[8192];
+            int n;
+            while ((n = in.read(buffer)) > 0) md.update(buffer, 0, n);
+        }
+        StringBuilder sb = new StringBuilder();
+        for (byte b : md.digest()) sb.append(String.format(java.util.Locale.US, "%02x", b & 0xFF));
+        return sb.toString();
     }
 
     private static void applyRestore(Context app, File staging, File dbStage,

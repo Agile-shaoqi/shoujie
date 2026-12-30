@@ -711,6 +711,8 @@ public final class LockManager {
             b.addAction(android.R.drawable.ic_menu_add, Lang.t("延长 5 分钟"),
                     actionIntent(c, ACTION_EXTEND, 5));
         }
+        b.addAction(android.R.drawable.ic_menu_edit, Lang.t("记个念头"),
+                thoughtIntent(c));
         b.addAction(android.R.drawable.ic_menu_close_clear_cancel, Lang.t("提前结束"),
                 actionIntent(c, ACTION_END, 6));
         notify(c, 2000, b);
@@ -719,6 +721,15 @@ public final class LockManager {
     private static void notifyEnd(Context c, Db.Session s, String letter) {
         Notification.Builder b = builder(c);
         String fallback = Lang.t("已记录 ") + Util.formatDuration(s.accumulated / 1000L);
+        try {
+            String growth = Growth.focusFeedback(c, s.accumulated / 1000L);
+            if (growth != null && !growth.isEmpty()) fallback += " · " + growth;
+        } catch (Exception ignored) {
+        }
+        int waitingThoughts = ThoughtInbox.pendingCount(c);
+        if (waitingThoughts > 0) {
+            fallback += " · " + Lang.t("还有 ") + waitingThoughts + Lang.t(" 个念头待处理");
+        }
         String shown = QuietMode.endNotificationText(QuietMode.gentle(c), fallback, letter);
         b.setSmallIcon(android.R.drawable.ic_lock_lock)
                 .setContentTitle(Lang.t("本次专注结束：") + s.title)
@@ -808,6 +819,14 @@ public final class LockManager {
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
         return PendingIntent.getActivity(c, 0, i, flags);
+    }
+
+    private static PendingIntent thoughtIntent(Context c) {
+        Intent i = ThoughtInboxActivity.captureIntent(c);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_HISTORY);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+        return PendingIntent.getActivity(c, 10, i, flags);
     }
 
     private static void notify(Context c, int id, Notification.Builder b) {

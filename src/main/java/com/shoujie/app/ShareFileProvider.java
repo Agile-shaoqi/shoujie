@@ -43,8 +43,15 @@ public class ShareFileProvider extends ContentProvider {
     }
 
     public static File growthReportFile(Context context, boolean month, String date) {
+        return growthReportFile(context, month ? 1 : 0, date);
+    }
+
+    /** Growth report file for 0 week, 1 month or 2 year. */
+    public static File growthReportFile(Context context, int mode, String date) {
         String safeDate = date == null ? "" : date.replaceAll("[^0-9-]", "");
-        String name = (month ? "shoujie-growth-month-" : "shoujie-growth-week-") + safeDate + ".png";
+        String prefix = mode >= 2 ? "shoujie-growth-year-"
+                : (mode == 1 ? "shoujie-growth-month-" : "shoujie-growth-week-");
+        String name = prefix + safeDate + ".png";
         return new File(dir(context), name);
     }
 

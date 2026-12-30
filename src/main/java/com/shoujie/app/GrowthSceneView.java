@@ -402,7 +402,7 @@ public class GrowthSceneView extends View {
         int p = Growth.period(c);
         int w = Growth.weather(c);
         int se = Growth.season(c);
-        int stage = Growth.stageForLevel(Growth.levelForExp(Growth.totalExp(c)));
+        int stage = Growth.wardrobeStage(c);
         if (base != null && p == period && w == weather && se == season
                 && stage == sheepStage) return false;
         boolean stageChanged = stage != sheepStage;

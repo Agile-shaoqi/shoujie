@@ -139,6 +139,7 @@ public final class Growth {
 
     public static final class Period {
         public boolean month;
+        public boolean year;
         public String title;
         public String periodName;
         public String from;
@@ -502,14 +503,24 @@ public final class Growth {
 
     /** Weekly / monthly summary of growth events for the share card. */
     public static Period period(Context c, boolean month) {
+        return period(c, month ? 1 : 0);
+    }
+
+    /** Period selector shared by the growth report: 0 week, 1 month, 2 year. */
+    public static Period period(Context c, int mode) {
         Period r = new Period();
+        int safeMode = Math.max(0, Math.min(2, mode));
+        boolean month = safeMode == 1;
         r.month = month;
+        r.year = safeMode == 2;
         String today = Util.today();
-        String from = month ? Util.monthStart(today) : Util.weekStart(today);
+        Calendar now = Util.parseDate(today);
+        String from = r.year ? now.get(Calendar.YEAR) + "-01-01"
+                : (month ? Util.monthStart(today) : Util.weekStart(today));
         r.from = from;
         r.to = today;
-        r.title = Lang.t(month ? "小羊成长月报" : "小羊成长周报");
-        r.periodName = month ? Lang.t("本月") : Lang.t("本周");
+        r.title = Lang.t(r.year ? "小羊成长年报" : (month ? "小羊成长月报" : "小羊成长周报"));
+        r.periodName = r.year ? Lang.t("今年") : (month ? Lang.t("本月") : Lang.t("本周"));
         r.rangeLabel = rangeLabel(from, today);
         r.elapsedDays = Math.max(1, -Util.daysFromToday(from) + 1);
         Snapshot s = snapshot(c);
@@ -536,6 +547,43 @@ public final class Growth {
         r.activeDays = days.size();
         r.averageSeconds = r.focusSeconds / Math.max(1, r.elapsedDays);
         return r;
+    }
+
+    /** Owned outfit is an unlocked appearance; zero / locked values follow the current level. */
+    public static int unlockedOutfitMax(Context c) {
+        return stageForLevel(levelForExp(totalExp(c)));
+    }
+
+    public static int outfitChoice(Context c) {
+        int v = c == null ? 0 : c.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+                .getInt("wardrobe_stage", 0);
+        return (v == 1 || v == 3 || v == 5 || v == 10) && v <= unlockedOutfitMax(c) ? v : 0;
+    }
+
+    public static int wardrobeStage(Context c) {
+        if (c == null) return 1;
+        int chosen = outfitChoice(c);
+        return chosen == 0 ? unlockedOutfitMax(c) : chosen;
+    }
+
+    public static boolean setOutfitChoice(Context c, int stage) {
+        if (c == null) return false;
+        if (stage != 0 && (stage != 1 && stage != 3 && stage != 5 && stage != 10
+                || stage > unlockedOutfitMax(c))) return false;
+        c.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit()
+                .putInt("wardrobe_stage", stage).apply();
+        return true;
+    }
+
+    /** One short, non-judgmental growth sentence for the end-of-focus notification. */
+    public static String focusFeedback(Context c, long focusSeconds) {
+        Snapshot s = snapshot(c);
+        int level = levelForExp(s.totalExp);
+        int next = nextStageLevel(level);
+        if (next == 0) return Lang.t("小羊把这段专注收好了，成长仍在累积。");
+        int remain = Math.max(0, levelThreshold(next) - s.totalExp);
+        return Lang.t("小羊把这段专注收好了，距 Lv.") + next
+                + Lang.t(" 新外观还差 ") + remain + Lang.t(" 经验。");
     }
 
     private static String rangeLabel(String from, String to) {

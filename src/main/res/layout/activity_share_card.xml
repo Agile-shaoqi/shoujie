@@ -84,6 +84,16 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="本月" />
+
+            <TextView
+                android:id="@+id/share_year"
+                style="@style/SecondaryAction"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="8dp"
+                android:layout_weight="1"
+                android:text="今年"
+                android:visibility="gone" />
         </LinearLayout>
 
         <ImageView

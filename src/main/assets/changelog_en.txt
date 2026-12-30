@@ -1,4 +1,10 @@
-﻿v3.2.2
+v3.3.0
+- Added a private Thought Inbox: capture one line during focus from the app or notification without stopping the timer, then revisit, complete or let it go afterwards; up to 100 notes are kept locally.
+- Added a Sheep Wardrobe on the growth page so unlocked looks can be worn freely without changing level; growth reports now include a Year in Review with consistent week, month and year sharing.
+- Simplified Focus Boundaries by folding quiet-hours and pause-length details; backup exports now include SHA-256 checks for the database, settings and custom background while older backups remain restorable; Backup Center now warns to export before switching or uninstalling.
+- Added tools/perf_audit.sh for repeatable cold-start, PSS, frame and idle-battery measurements, plus English mappings and tests.
+
+v3.2.2
 - Fixed duplicated calendar cards caused by Postpone overdue moving recurring plans and check-ins onto dates that already had their own copy. Bulk and single-item postpone now apply only to one-off, non-check-in plans; repeating items and check-ins no longer show the postpone action.
 - Database version 18 repairs existing pending rows: affected recurring plans and check-ins return to their original dates with template times restored, while genuine one-off plans are left untouched.
 - Added PlanCarryPolicyTest to lock down the postpone eligibility rules.
