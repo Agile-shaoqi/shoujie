@@ -24,7 +24,7 @@ public class LockAccessibilityService extends AccessibilityService {
             try {
                 Db.get(LockAccessibilityService.this).ensureDay(Util.today());
                 LockManager.tick(LockAccessibilityService.this);
-                if (!LockOverlay.isShowing()) {
+                if (!LockOverlay.isShowing() && !PauseOverlay.isShowing()) {
                     AccessibilityNodeInfo root = getRootInActiveWindow();
                     if (root != null) {
                         CharSequence p = root.getPackageName();
@@ -50,7 +50,8 @@ public class LockAccessibilityService extends AccessibilityService {
                 } catch (Exception ignored) {
                 }
                 handler.postDelayed(this,
-                        PowerPolicy.accessibilityTickDelayMs(activeLock, LockOverlay.isShowing()));
+                        PowerPolicy.accessibilityTickDelayMs(activeLock,
+                                LockOverlay.isShowing() || PauseOverlay.isShowing()));
             }
         }
     };
@@ -67,13 +68,17 @@ public class LockAccessibilityService extends AccessibilityService {
     public void onAccessibilityEvent(AccessibilityEvent event) {
         if (event == null || event.getPackageName() == null) return;
         String pkg = event.getPackageName().toString();
-        if (LockOverlay.isShowing() && getPackageName().equals(pkg)) return;
+        if (getPackageName().equals(pkg)
+                && (LockOverlay.isShowing() || PauseOverlay.isShowing())) return;
         if (Util.isHomePackage(this, pkg)) {
             lastPackage = pkg;
             LockOverlay.hide();
+            PauseOverlay.hide();
+            QuotaGuard.stopTracking(this);
             return;
         }
         if (Util.isTransientWindowPackage(this, pkg)) return;
+        if (PauseOverlay.isShowing()) PauseOverlay.hide();
         lastPackage = pkg;
         updateBlock();
     }
@@ -88,34 +93,57 @@ public class LockAccessibilityService extends AccessibilityService {
         if (handler != null) handler.removeCallbacksAndMessages(null);
         handler = null;
         LockOverlay.hide();
+        PauseOverlay.hide();
+        QuotaGuard.stopTracking(this);
         super.onDestroy();
     }
 
     private void updateBlock() {
         Db db = Db.get(this);
         Db.Session session = db.activeSession();
-        if (session == null || !"ACTIVE".equals(session.status)
-                || !Util.isLockMode(session.lockMode)) {
-            LockOverlay.hide();
+        boolean protecting = session != null && "ACTIVE".equals(session.status)
+                && Util.isLockMode(session.lockMode);
+        if (protecting) {
+            QuotaGuard.stopTracking(this);
+            String pkg = lastPackage;
+            if (pkg == null || pkg.isEmpty()) return;
+            if (Util.isHomePackage(this, pkg)) {
+                LockOverlay.hide();
+                return;
+            }
+            Db.Occurrence occurrence = db.getOccurrence(session.occurrenceId);
+            String whitelist = occurrence == null ? "" : occurrence.whitelist;
+            if (Util.isAllowed(this, pkg, whitelist)) {
+                LockOverlay.hide();
+                return;
+            }
+            if (LockOverlay.isShowing()) return;
+            if (System.currentTimeMillis() < suppressUntil) return;
+            long now = System.currentTimeMillis();
+            if (now - lastLockLaunch < 1200L) return;
+            lastLockLaunch = now;
+            LockOverlay.show(this, pkg);
             return;
         }
+        LockOverlay.hide();
         String pkg = lastPackage;
-        if (pkg == null || pkg.isEmpty()) return;
-        if (Util.isHomePackage(this, pkg)) {
+        if (pkg == null || pkg.isEmpty() || Util.isHomePackage(this, pkg)) {
             LockOverlay.hide();
+            PauseOverlay.hide();
+            QuotaGuard.stopTracking(this);
             return;
         }
-        Db.Occurrence occurrence = db.getOccurrence(session.occurrenceId);
-        String whitelist = occurrence == null ? "" : occurrence.whitelist;
-        if (Util.isAllowed(this, pkg, whitelist)) {
-            LockOverlay.hide();
-            return;
-        }
-        if (LockOverlay.isShowing()) return;
-        if (System.currentTimeMillis() < suppressUntil) return;
         long now = System.currentTimeMillis();
-        if (now - lastLockLaunch < 1200L) return;
-        lastLockLaunch = now;
-        LockOverlay.show(this, pkg);
+        if (now < suppressUntil || PauseOverlay.isShowing()) return;
+        java.util.Calendar clock = java.util.Calendar.getInstance();
+        int minuteOfDay = clock.get(java.util.Calendar.HOUR_OF_DAY) * 60
+                + clock.get(java.util.Calendar.MINUTE);
+        if (FocusBoundaryPolicy.shouldPause(FocusBoundaryStore.pauseEnabled(this), pkg,
+                FocusBoundaryStore.pausePackagesCsv(this), FocusBoundaryStore.pauseGraceUntil(this),
+                now, minuteOfDay, FocusBoundaryStore.pauseRespectsQuietHours(this))) {
+            if (PauseOverlay.showPause(this, pkg)) return;
+        }
+        QuotaGuard.Verdict verdict = QuotaGuard.onForeground(this, pkg);
+        if (verdict != null) PauseOverlay.showQuota(this, verdict, pkg);
     }
 }

@@ -381,17 +381,28 @@ public final class FocusFlowDialogs {
         } catch (Exception ignored) {
         }
         input.setText(prefilled);
+        int earnedExp = FocusBoundaryPolicy.sessionExp(seconds);
+        String growthLine;
+        try {
+            Growth.Snapshot snapshot = Growth.snapshot(activity);
+            growthLine = earnedExp > 0
+                    ? String.format(Lang.t("小羊收下了这段陪伴：+%d 成长经验。\n现在是 Lv.%d · %d / %d 经验。"),
+                    earnedExp, snapshot.level, snapshot.totalExp, snapshot.nextLevelExp)
+                    : Lang.t("这次不足 1 分钟，不计成长经验。但愿意开始，本身就值得记下来。");
+        } catch (Exception e) {
+            growthLine = Lang.t("这段专注已经记进今天的复盘。");
+        }
         AppDialog dialog = new AppDialog.Builder(activity)
-                .setTitle(Lang.t("本次专注完成"))
+                .setTitle(Lang.t("这一程，算数。"))
                 .setMessage((title == null ? "" : title) + " · " + Lang.t("已专注 ")
-                        + Util.formatDuration(seconds)
-                        + Lang.t("。可以记录一条备注（可选），稍后也能在复盘里补填。"))
+                        + Util.formatDuration(seconds) + "\n\n" + growthLine
+                        + Lang.t("\n\n给这次专注留一句话吧（可选），稍后也能在复盘里补填。"))
                 .setView(input)
-                .setPositiveButton(Lang.t("保存备注"), (d, which) -> {
+                .setPositiveButton(Lang.t("收下这段成长"), (d, which) -> {
                     saveEndNote(activity, sessionId, input.getText().toString().trim());
                     if (onDone != null) onDone.run();
                 })
-                .setNegativeButton(Lang.t("跳过"), (d, which) -> {
+                .setNegativeButton(Lang.t("先不写备注"), (d, which) -> {
                     if (onDone != null) onDone.run();
                 })
                 .create();

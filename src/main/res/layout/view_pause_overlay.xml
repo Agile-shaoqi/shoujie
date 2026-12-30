@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_pause_overlay"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingLeft="32dp"
+        android:paddingRight="32dp">
+
+        <TextView
+            android:id="@+id/pause_kicker"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.16"
+            android:text="@string/pause_kicker"
+            android:textColor="#E9C984"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/pause_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:fontFamily="serif"
+            android:gravity="center"
+            android:text="@string/pause_title_default"
+            android:textColor="#FFF8E9"
+            android:textSize="38sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/pause_app"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:textColor="#C4D7CF"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/pause_countdown"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:fontFamily="serif"
+            android:includeFontPadding="false"
+            android:textColor="#F4D692"
+            android:textSize="60sp"
+            android:textStyle="bold" />
+
+        <ProgressBar
+            android:id="@+id/pause_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="14dp"
+            android:max="100"
+            android:progressBackgroundTint="#2B4A40"
+            android:progressTint="#F4D692" />
+
+        <TextView
+            android:id="@+id/pause_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:lineSpacingExtra="6dp"
+            android:text="@string/pause_body_default"
+            android:textColor="#DCE8E2"
+            android:textSize="17sp" />
+
+        <TextView
+            android:id="@+id/pause_primary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="54dp"
+            android:layout_marginTop="34dp"
+            android:background="@drawable/bg_button_primary"
+            android:gravity="center"
+            android:text="@string/pause_action_focus"
+            android:textColor="@color/white"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/pause_secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="52dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_button_soft"
+            android:gravity="center"
+            android:text="@string/pause_action_reply"
+            android:textColor="@color/accent_dark"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/pause_continue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="46dp"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:paddingLeft="18dp"
+            android:paddingRight="18dp"
+            android:text="@string/pause_action_continue"
+            android:textColor="#C4D7CF"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/pause_footer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="26dp"
+            android:gravity="center"
+            android:textColor="#91ABA0"
+            android:textSize="13sp" />
+    </LinearLayout>
+</FrameLayout>

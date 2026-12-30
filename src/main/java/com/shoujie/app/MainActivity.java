@@ -4849,6 +4849,11 @@ public class MainActivity extends ShoujieActivity {
             focusPresets.setOnClickListener(v ->
                     startActivity(FocusPresetActivity.intent(MainActivity.this)));
         }
+        View focusBoundaries = meView.findViewById(R.id.btn_focus_boundaries);
+        if (focusBoundaries != null) {
+            focusBoundaries.setOnClickListener(v ->
+                    startActivity(new Intent(MainActivity.this, FocusRulesActivity.class)));
+        }
         View shareReport = meView.findViewById(R.id.btn_share_report);
         if (shareReport != null) {
             shareReport.setOnClickListener(v ->

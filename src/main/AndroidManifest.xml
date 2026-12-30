@@ -36,6 +36,10 @@
             android:name=".GuardDemoActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Material.NoActionBar" />
+        <activity
+            android:name=".FocusRulesActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
 
         <activity
             android:name=".MainActivity"
@@ -251,6 +255,9 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+        <receiver
+            android:name=".FocusRuleReceiver"
+            android:exported="false" />
         <receiver
             android:name=".FutureReminderReceiver"
             android:exported="false">

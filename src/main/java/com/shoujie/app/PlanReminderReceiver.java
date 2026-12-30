@@ -35,6 +35,7 @@ public class PlanReminderReceiver extends BroadcastReceiver {
                     || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
                 LockManager.reconcileSessionAlarms(app);
                 PlanReminders.catchUp(app);
+                FocusAutomation.rescheduleAll(app);
             }
         } catch (Throwable ignored) {
         }

@@ -30,4 +30,14 @@
     <string name="shortcut_new_checkin">新建打卡</string>
     <string name="shortcut_growth">小羊成长</string>
     <string name="quick_tile_label">守界正计时</string>
+    <string name="pause_kicker">守界 · 先停一下</string>
+    <string name="pause_title_default">先慢三秒</string>
+    <string name="pause_title_quota">今天的边界到了</string>
+    <string name="pause_body_default">在打开之前，先把这一口气留给自己。\n决定权，还在你手里。</string>
+    <string name="pause_action_focus">先专注 10 分钟</string>
+    <string name="pause_action_home">放下，回桌面</string>
+    <string name="pause_action_reply">只是回条消息</string>
+    <string name="pause_action_grace">再给 5 分钟</string>
+    <string name="pause_action_continue">我知道，继续打开</string>
+    <string name="pause_action_rules">查看我的额度规则</string>
 </resources>
