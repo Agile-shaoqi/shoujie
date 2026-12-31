@@ -1617,6 +1617,23 @@ public class Db extends SQLiteOpenHelper {
         return list;
     }
 
+    /** Full set of finished focus sessions for the annual report (no display cap). */
+    public List<Session> endedSessionsForYear(int year) {
+        List<Session> list = new ArrayList<>();
+        String from = String.format(java.util.Locale.ROOT, "%04d-01-01", year);
+        String to = String.format(java.util.Locale.ROOT, "%04d-12-31", year);
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT " + SESSION_COLS + " FROM sessions " +
+                        "WHERE status='ENDED' AND date>=? AND date<=? " +
+                        "AND (occurrence_id=0 OR EXISTS (SELECT 1 FROM occurrences o " +
+                        "WHERE o.id=sessions.occurrence_id AND o.deleted_at IS NULL)) " +
+                        "ORDER BY started_at ASC, id ASC",
+                new String[]{from, to})) {
+            while (c.moveToNext()) list.add(readSession(c));
+        }
+        return list;
+    }
+
     /** Earliest start and latest end of the focus sessions belonging to one occurrence. */
     public long[] occurrenceTimeRange(long occurrenceId) {
         long start = 0L;

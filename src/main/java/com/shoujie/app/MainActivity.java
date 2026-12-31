@@ -2643,6 +2643,7 @@ public class MainActivity extends ShoujieActivity {
         final boolean animateRows = !skipNextEntrance;
         skipNextEntrance = false;
         final Db db = Db.get(this);
+        refreshRoutineCards(checkinView);
         checkinView.findViewById(R.id.checkin_add).setOnClickListener(v ->
                 startActivityForResult(new Intent(MainActivity.this, AddCheckinActivity.class), 102));
         String today = Util.today();
@@ -2685,6 +2686,54 @@ public class MainActivity extends ShoujieActivity {
                 count == 0 ? View.VISIBLE : View.GONE);
         Ui.bindPressAnimations(checkinView);
         Skin.applyAccentToView(this, checkinView);
+    }
+
+    private void refreshRoutineCards(View root) {
+        if (root == null) return;
+        String today = Util.today();
+        bindRoutineCard(root, R.id.routine_wake_card, R.id.routine_wake_time,
+                R.id.routine_wake_meta, RoutineCheckins.WAKE, today, true);
+        bindRoutineCard(root, R.id.routine_sleep_card, R.id.routine_sleep_time,
+                R.id.routine_sleep_meta, RoutineCheckins.SLEEP, today, false);
+    }
+
+    private void bindRoutineCard(View root, int cardId, int timeId, int metaId,
+                                 final String kind, String today, final boolean wake) {
+        View card = root.findViewById(cardId);
+        if (card == null) return;
+        long at = RoutineCheckins.time(this, kind, today);
+        int streak = RoutineCheckins.currentStreak(this, kind, today);
+        int week = RoutineCheckins.countInLastDays(this, kind, today, 7);
+        TextView time = (TextView) root.findViewById(timeId);
+        time.setText(at > 0L ? RoutineCheckins.formatTime(at) : Lang.t("点此记录"));
+        TextView meta = (TextView) root.findViewById(metaId);
+        meta.setText(Lang.t("连续 ") + streak + Lang.t(" 天 · 本周 ") + week + "/7");
+        card.setOnClickListener(v -> onRoutineCardClick(kind, wake));
+    }
+
+    private void onRoutineCardClick(final String kind, final boolean wake) {
+        final String today = Util.today();
+        final long at = RoutineCheckins.time(this, kind, today);
+        if (at <= 0L) {
+            RoutineCheckins.mark(this, kind, today);
+            toast(Lang.t(wake ? "早起已记下，今天也慢慢来。" : "晚安已记下，今天辛苦了。"));
+            refreshCheckin();
+            return;
+        }
+        new AppDialog.Builder(this)
+                .setTitle(Lang.t(wake ? "早起已记录" : "晚安已记录"))
+                .setMessage(Lang.t("已记下 ") + RoutineCheckins.formatTime(at)
+                        + Lang.t("。可以重新记为现在，也可以撤销今天的记录。"))
+                .setPositiveButton(Lang.t("重新记下"), (d, w) -> {
+                    RoutineCheckins.mark(this, kind, today);
+                    refreshCheckin();
+                })
+                .setNeutralButton(Lang.t("撤销今天"), (d, w) -> {
+                    RoutineCheckins.clear(this, kind, today);
+                    refreshCheckin();
+                })
+                .setNegativeButton(Lang.t("保留"), null)
+                .show();
     }
 
     /** The check-in page only shows today's tasks; repeating templates live behind one entry. */
@@ -4805,6 +4854,15 @@ public class MainActivity extends ShoujieActivity {
         }
         meView.findViewById(R.id.btn_review).setOnClickListener(v ->
                 startActivity(new Intent(MainActivity.this, ReviewActivity.class)));
+        View yearBook = meView.findViewById(R.id.btn_yearbook);
+        if (yearBook != null) {
+            TextView eyebrow = (TextView) meView.findViewById(R.id.yearbook_eyebrow);
+            if (eyebrow != null) {
+                eyebrow.setText(Lang.t("年度回顾 · ") + YearInReviewActivity.currentYear());
+            }
+            yearBook.setOnClickListener(v ->
+                    startActivity(new Intent(MainActivity.this, YearInReviewActivity.class)));
+        }
         meView.findViewById(R.id.btn_history).setOnClickListener(v ->
                 startActivity(new Intent(MainActivity.this, BatchDeleteActivity.class)));
         meView.findViewById(R.id.btn_birthday).setOnClickListener(v ->

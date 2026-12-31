@@ -33,6 +33,7 @@ java -cp "build/test-classes${CP_SEP}build/classes${CP_SEP}$PLATFORM" ReviewInsi
 java -cp "build/test-classes${CP_SEP}build/classes${CP_SEP}$PLATFORM" NextUpgradePolicyTest
 java -cp "build/test-classes${CP_SEP}build/classes${CP_SEP}$PLATFORM" PlanCarryPolicyTest
 java -cp "build/test-classes${CP_SEP}build/classes${CP_SEP}$PLATFORM" FocusBoundaryPolicyTest
+java -cp "build/test-classes${CP_SEP}build/classes${CP_SEP}$PLATFORM" YearBookPolicyTest
 java -cp "build/test-classes${CP_SEP}build/classes${CP_SEP}$PLATFORM" com.shoujie.app.AutoBackupTest
 java -cp "build/test-classes${CP_SEP}build/classes${CP_SEP}$PLATFORM" com.shoujie.app.UpdatePolicyTest
 "$PY" tests/test_migration.py

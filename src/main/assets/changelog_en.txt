@@ -1,3 +1,8 @@
+v3.3.1
+- Added a four-page swipeable Year in Review: a twelve-month focus heatmap, yearly keyword, focus trail, day rhythm, and an annual keepsake badge that can be shared as an image.
+- Check-in now includes a light "Today's Rhythm" record for early rise and bedtime, with today's time, weekly count, and streaks. It does not take up repeating check-ins or count toward plan completion.
+- The annual review keeps the existing yearly growth-report data semantics and leaves levels, titles and existing check-in records unchanged.
+
 v3.3.0
 - Added a private Thought Inbox: capture one line during focus from the app or notification without stopping the timer, then revisit, complete or let it go afterwards; up to 100 notes are kept locally.
 - Added a Sheep Wardrobe on the growth page so unlocked looks can be worn freely without changing level; growth reports now include a Year in Review with consistent week, month and year sharing.
