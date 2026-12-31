@@ -129,4 +129,25 @@ INSERT INTO checkin_goals(occurrence_id,target,done) VALUES(1,8,3);
 row = db.execute("SELECT target,done FROM checkin_goals WHERE occurrence_id=1").fetchone()
 if row != (8, 3):
     raise AssertionError('checkin goal table missing: %r' % (row,))
+
+# v19: preset daily/weekday check-ins must remain due on public holidays.
+mig = sqlite3.connect(':memory:')
+mig.executescript('''
+CREATE TABLE templates(
+  id INTEGER PRIMARY KEY, title TEXT, repeat_type TEXT, time_type TEXT,
+  holiday_skip INTEGER NOT NULL DEFAULT 1);
+INSERT INTO templates(id,title,repeat_type,time_type,holiday_skip) VALUES
+  (1,'旧每天打卡','DAILY','CHECKIN',1),
+  (2,'旧工作日打卡','WEEKDAYS','CHECKIN',1),
+  (3,'旧自定义打卡','WEEKLY','CHECKIN',1),
+  (4,'旧每天计划','DAILY','RANGE',1),
+  (5,'普通打卡','NONE','CHECKIN',1);
+''')
+# Mirrors Db.onUpgrade oldVersion < 19.
+mig.execute("UPDATE templates SET holiday_skip=0 WHERE time_type='CHECKIN' "
+            "AND repeat_type IN ('DAILY','WEEKDAYS') AND holiday_skip=1")
+rows = dict(mig.execute('SELECT id,holiday_skip FROM templates'))
+if rows != {1: 0, 2: 0, 3: 1, 4: 1, 5: 1}:
+    raise AssertionError('v19 check-in holiday migration wrong: %r' % (rows,))
+print('v19 check-in holiday repair passed')
 print('MigrationTest passed')

@@ -1,3 +1,7 @@
+v3.3.2
+- Fixed daily and weekday repeating check-ins disappearing on public holidays: check-in presets no longer inherit the holiday-skip rule intended for plan templates, and the upgrade repairs existing templates automatically. Custom repeats still honor the user's holiday choice.
+- Rebalanced the Check-in page: today's check-in tasks lead the screen again, while early-rise and bedtime records sit between tasks and recurring-item management on a lighter warm panel instead of a large dark block.
+
 v3.3.1
 - Added a four-page swipeable Year in Review: a twelve-month focus heatmap, yearly keyword, focus trail, day rhythm, and an annual keepsake badge that can be shared as an image.
 - Check-in now includes a light "Today's Rhythm" record for early rise and bedtime, with today's time, weekly count, and streaks. It does not take up repeating check-ins or count toward plan completion.

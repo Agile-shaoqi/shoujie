@@ -13,7 +13,7 @@ import java.util.Set;
 
 public class Db extends SQLiteOpenHelper {
     public static final String DB_NAME = "shoujie.db";
-    public static final int DB_VERSION = 18;
+    public static final int DB_VERSION = 19;
     private static final String SESSION_COLS =
             "id,occurrence_id,date,title,lock_mode,started_at,planned_end,accumulated," +
                     "segment_start,pause_until,status,ended_at,end_reason,note,interrupt_category";
@@ -331,6 +331,14 @@ public class Db extends SQLiteOpenHelper {
         }
         if (oldVersion < 18) {
             repairOverdueCarryover(db);
+        }
+        if (oldVersion < 19) {
+            // Check-in templates created before v19 inherited holiday_skip=1 just like
+            // work plans, so a "daily" check-in silently vanished on every public
+            // holiday. There is no holiday-skip control for the daily/weekday presets;
+            // restore the literal meaning of "daily". Custom rules keep their choice.
+            db.execSQL("UPDATE templates SET holiday_skip=0 WHERE time_type='CHECKIN' "
+                    + "AND repeat_type IN ('DAILY','WEEKDAYS') AND holiday_skip=1");
         }
     }
 

@@ -290,7 +290,10 @@ public class AddCheckinActivity extends ShoujieActivity {
         int repeatInterval = 1;
         int repeatWeekdays = 0;
         int repeatMonthDay = -1;
-        boolean holidaySkip = true;
+        // Presets ("every day"/"workdays") have no holiday-skip UI, so skipping a
+        // public holiday would make the check-in disappear without explanation.
+        // Only an explicit custom repeat rule may opt into skipping holidays.
+        boolean holidaySkip = false;
         boolean weekendShift = false;
         boolean streakReset = false;
         if (!one) {
