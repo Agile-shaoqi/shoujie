@@ -43,9 +43,56 @@ public final class Util {
 
     private static final SimpleDateFormat DATE_FMT = new SimpleDateFormat("yyyy-MM-dd", Locale.CHINA);
     private static final SimpleDateFormat TIME_FMT = new SimpleDateFormat("HH:mm", Locale.CHINA);
+    /** 作息打卡按凌晨 4 点换日；计划/日程仍按真实时钟，避免跨午夜计划错位。 */
+    public static final int ROUTINE_DAY_START_HOUR = 4;
 
     public static String today() {
         return DATE_FMT.format(new Date());
+    }
+
+    /** 作息与年度总结使用的“生活日”，凌晨 0–3 点仍算前一天。 */
+    public static String routineToday() {
+        return routineDateAt(System.currentTimeMillis());
+    }
+
+    public static String routineDateAt(long now) {
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(now);
+        c.add(Calendar.HOUR_OF_DAY, -ROUTINE_DAY_START_HOUR);
+        return DATE_FMT.format(c.getTime());
+    }
+
+    /** 早起 04:00–10:59；晚安 18:00–03:59。minuteOfDay 为 0..1439。 */
+    public static boolean routineWindowOpen(int kind, int minuteOfDay) {
+        return kind == 0 ? (minuteOfDay >= 240 && minuteOfDay < 660)
+                : (minuteOfDay >= 1080 || minuteOfDay < 240);
+    }
+
+    public static int nowMinuteOfDay() {
+        Calendar c = Calendar.getInstance();
+        return c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE);
+    }
+
+    public static boolean canBackfill(String occurrenceDate) {
+        return occurrenceDate != null && occurrenceDate.equals(shiftDate(routineToday(), -1));
+    }
+
+    /** 年度总结仅在 12/16–12/31 展示当年，在 01/01–01/15 展示上一年；其余日期为 0。 */
+    public static int reviewYear() {
+        return reviewYear(routineToday());
+    }
+
+    public static int reviewYear(String logicalDate) {
+        if (logicalDate == null || logicalDate.length() < 10) return 0;
+        try {
+            int y = Integer.parseInt(logicalDate.substring(0, 4));
+            int m = Integer.parseInt(logicalDate.substring(5, 7));
+            int d = Integer.parseInt(logicalDate.substring(8, 10));
+            if (m == 12 && d >= 16) return y;
+            if (m == 1 && d <= 15) return y - 1;
+        } catch (Exception ignored) {
+        }
+        return 0;
     }
 
     public static String nowTime() {

@@ -592,6 +592,19 @@ public final class LockManager {
         return true;
     }
 
+    /** Set after a focus session ends without marking its linked plan complete. */
+    public static long takePendingPlanConfirm(Context c) {
+        if (c == null) return -1L;
+        try {
+            android.content.SharedPreferences p = c.getSharedPreferences("shoujie", Context.MODE_PRIVATE);
+            long id = p.getLong("pending_plan_confirm_occurrence", -1L);
+            if (id > 0L) p.edit().remove("pending_plan_confirm_occurrence").apply();
+            return id;
+        } catch (Exception e) {
+            return -1L;
+        }
+    }
+
     private static void finish(Db db, Context c, Db.Session s, String occurrenceStatus, String reason,
                                String category, String note, String kind, boolean natural) {
         long now = System.currentTimeMillis();
@@ -609,6 +622,18 @@ public final class LockManager {
         if (!finalNote.isEmpty()) s.note = finalNote;
         db.updateSession(s);
         db.updateOccurrence(s.occurrenceId, occurrenceStatus, s.accumulated / 1000L);
+        try {
+            Db.Occurrence linked = db.getOccurrence(s.occurrenceId);
+            android.content.SharedPreferences p =
+                    c.getSharedPreferences("shoujie", Context.MODE_PRIVATE);
+            if (linked != null && !Util.TIME_CHECKIN.equals(linked.timeType)
+                    && Util.STATUS_PENDING.equals(linked.status)) {
+                p.edit().putLong("pending_plan_confirm_occurrence", linked.id).apply();
+            } else {
+                p.edit().remove("pending_plan_confirm_occurrence").apply();
+            }
+        } catch (Exception ignored) {
+        }
         db.insertInterruption(s.id, s.occurrenceId, s.date,
                 natural ? FocusFlow.KIND_AUTO
                         : (kind == null || kind.isEmpty() ? FocusFlow.KIND_END : kind),
@@ -633,6 +658,7 @@ public final class LockManager {
         } catch (Exception ignored) {
         }
         notifyEnd(c, s, letter);
+        FocusGuardService.sync(c);
         WidgetSupport.updateAll(c);
         try {
             PomodoroManager.onFocusEnded(c, s, natural);
@@ -716,6 +742,7 @@ public final class LockManager {
         b.addAction(android.R.drawable.ic_menu_close_clear_cancel, Lang.t("提前结束"),
                 actionIntent(c, ACTION_END, 6));
         notify(c, 2000, b);
+        FocusGuardService.sync(c);
     }
 
     private static void notifyEnd(Context c, Db.Session s, String letter) {

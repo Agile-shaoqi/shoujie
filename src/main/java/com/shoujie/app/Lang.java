@@ -102,6 +102,35 @@ public final class Lang {
         ZH_EN.put("最长连续", "Longest streak");
         ZH_EN.put("每一次专注，都算数。", "Every focused minute counts.");
         ZH_EN.put("上滑继续", "Swipe up");
+        ZH_EN.put("留住这一页", "Keep this page");
+        ZH_EN.put("年度回顾在每年 12 月 16 日至次年 1 月 15 日开放。",
+                "Year in Review opens from Dec 16 to Jan 15.");
+        ZH_EN.put("补卡 · ", "Make-up · ");
+        ZH_EN.put("完成补卡", "Complete make-up");
+        ZH_EN.put("只能补前一天。", "You can only make up the previous day.");
+        ZH_EN.put("补卡成功！", "Make-up check-in complete!");
+        ZH_EN.put("补卡 · 昨天还有 ", "Make-up · ");
+        ZH_EN.put(" 项待打卡", " missed yesterday");
+        ZH_EN.put("补卡 · 昨天", "Make-up · Yesterday");
+        ZH_EN.put("只能补前一天（凌晨 4 点前仍算昨天）的缺卡记录。",
+                "You can only make up missed check-ins from the previous day (before 4 a.m. still counts as yesterday).");
+        ZH_EN.put("早起打卡时间为 04:00–11:00。", "Morning check-in is open from 04:00 to 11:00.");
+        ZH_EN.put("晚安打卡从 18:00 开始。", "Bedtime check-in opens at 18:00.");
+        ZH_EN.put("早起 04:00–11:00 · 晚安 18:00–04:00 · 凌晨 4 点换日",
+                "Morning 04:00–11:00 · Bedtime 18:00–04:00 · New day at 04:00");
+        ZH_EN.put("专注守护", "Focus guard");
+        ZH_EN.put("保持正在进行中的锁机专注稳定运行", "Keeps a lock-enabled focus session running");
+        ZH_EN.put("守界正在守护这段专注", "Shoujie is guarding this focus session");
+        ZH_EN.put("锁机保护运行中，结束或暂停后自动收回。", "Lock protection is active and closes when you finish or pause.");
+        ZH_EN.put("这段专注结束了", "This focus session has ended");
+        ZH_EN.put("这段专注完成了吗？可以如实选，不会自动替你勾上。",
+                "Did you complete this focus? Answer honestly; nothing is checked for you.");
+        ZH_EN.put("完成了", "Done");
+        ZH_EN.put("已标记为完成。", "Marked as done.");
+        ZH_EN.put("还差一点", "Almost there");
+        ZH_EN.put("已保留为未完成，下次可以接着做。", "Kept unfinished; you can continue next time.");
+        ZH_EN.put("不再进行", "Not continuing");
+        ZH_EN.put("已保留记录，不再追问。", "Kept the record; we won't ask again.");
         ZH_EN.put(" · 专注足迹", " · Focus footsteps");
         ZH_EN.put("每一次坐下，", "Every time you sat down,");
         ZH_EN.put("都在这里亮过。", "left a light here.");

@@ -17,6 +17,7 @@ public class CheckinActivity extends ShoujieActivity {
     private long occurrenceId;
     private Db.Occurrence occurrence;
     private boolean done;
+    private boolean backfill;
     private Db.CheckinProof proof;
     private String mediaUri = "";
     private String mediaType = "";
@@ -33,12 +34,18 @@ public class CheckinActivity extends ShoujieActivity {
         setContentView(R.layout.activity_checkin);
         Ui.bindPressAnimations(findViewById(android.R.id.content));
         occurrenceId = getIntent().getLongExtra("occurrence_id", -1L);
+        backfill = getIntent().getBooleanExtra("backfill", false);
         occurrence = Db.get(this).getOccurrence(occurrenceId);
         if (occurrence == null || !Util.TIME_CHECKIN.equals(occurrence.timeType)) {
             finish();
             return;
         }
         done = Util.STATUS_DONE.equals(occurrence.status);
+        if (backfill && !done && !Util.canBackfill(occurrence.date)) {
+            Toast.makeText(this, Lang.t("只能补前一天。"), Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
         noteInput = (EditText) findViewById(R.id.checkin_note);
         saveButton = (TextView) findViewById(R.id.checkin_save);
         mediaButton = (TextView) findViewById(R.id.checkin_media_button);
@@ -48,14 +55,15 @@ public class CheckinActivity extends ShoujieActivity {
 
         ((TextView) findViewById(R.id.checkin_title)).setText(occurrence.title);
         ((TextView) findViewById(R.id.checkin_meta)).setText(
-                Util.dateLabel(occurrence.date) + " · "
+                (backfill ? Lang.t("补卡 · ") : "") + Util.dateLabel(occurrence.date) + " · "
                         + Db.get(this).categoryName(occurrence.categoryId));
         Db db = Db.get(this);
         ((TextView) findViewById(R.id.checkin_achievement)).setText(
                 Lang.t("累计打卡 ") + db.checkinDoneCount() + Lang.t(" 次 · 连续 ")
                         + Util.checkinStreak(db.checkinDates()) + Lang.t(" 天")
                         + (done ? "" : Lang.t(" · 完成后可继续累计")));
-        saveButton.setText(done ? Lang.t("保存证明") : Lang.t("完成打卡"));
+        saveButton.setText(done ? Lang.t("保存证明")
+                : Lang.t(backfill ? "完成补卡" : "完成打卡"));
 
         proof = db.getCheckinProof(occurrenceId);
         if (proof != null) {
@@ -77,7 +85,8 @@ public class CheckinActivity extends ShoujieActivity {
         videoLabel.setOnClickListener(v -> ProofMedia.open(this, mediaUri, mediaType));
         TextView skip = (TextView) findViewById(R.id.checkin_skip);
         if (skip != null) {
-            boolean canSkip = occurrence.templateId > 0 && Util.STATUS_PENDING.equals(occurrence.status);
+            boolean canSkip = !backfill && occurrence.templateId > 0
+                    && Util.STATUS_PENDING.equals(occurrence.status);
             skip.setVisibility(canSkip ? View.VISIBLE : View.GONE);
             if (canSkip) {
                 skip.setOnClickListener(v -> new AppDialog.Builder(this)
@@ -100,7 +109,7 @@ public class CheckinActivity extends ShoujieActivity {
         TextView edit = (TextView) findViewById(R.id.checkin_edit);
         if (edit != null) {
             edit.setText(Lang.t("编辑"));
-            edit.setVisibility(View.VISIBLE);
+            edit.setVisibility(backfill ? View.GONE : View.VISIBLE);
             edit.setOnClickListener(v -> openEdit());
         }
     }
@@ -213,10 +222,14 @@ public class CheckinActivity extends ShoujieActivity {
     private void save() {
         String note = noteInput.getText().toString().trim();
         Db db = Db.get(this);
+        if (!done && backfill && !Util.canBackfill(occurrence.date)) {
+            toast(Lang.t("只能补前一天。"));
+            return;
+        }
         db.saveCheckinProof(occurrenceId, note, mediaUri, mediaType);
         if (!done) {
             db.completeCheckin(occurrenceId);
-            toast(Lang.t("打卡成功！"));
+            toast(Lang.t(backfill ? "补卡成功！" : "打卡成功！"));
             Intent result = new Intent();
             result.putExtra("occurrence_id", occurrenceId);
             result.putExtra("just_completed", true);

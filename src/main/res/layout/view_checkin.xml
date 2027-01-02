@@ -80,6 +80,7 @@
             android:textSize="13sp" />
 
         <LinearLayout
+            android:id="@+id/routine_panel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
@@ -102,7 +103,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="早起向清晨问好，晚安替今天收尾。"
+                android:text="早起 04:00–11:00 · 晚安 18:00–04:00 · 凌晨 4 点换日"
                 android:textColor="#726C5D"
                 android:textSize="11.5sp" />
 
@@ -241,5 +242,24 @@
             android:text="还没有重复打卡项。"
             android:textColor="@color/muted"
             android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/checkin_backfill"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:paddingLeft="14dp"
+            android:paddingTop="11dp"
+            android:paddingRight="14dp"
+            android:paddingBottom="11dp"
+            android:textColor="@color/ink"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

@@ -1,3 +1,10 @@
+v3.3.3
+- Hardened focus lock protection: a quiet foreground guard checks the active lock every minute, then disappears when you pause, finish, or exit. It adds no sound or extra reminder.
+- When a focus session ends and its linked plan is still pending, the app now asks whether you finished it. You can choose completed, almost there, or not continuing; it never ticks the plan for you or asks twice.
+- Added a yesterday-only backfill entry for check-ins. Daily check-ins and routines now switch days at 4:00 a.m.: early-rise records open from 04:00 to 11:00 and bedtime records from 18:00 to 04:00, so a late-night bedtime stays on the right day.
+- The Year in Review appears only from December 16 to 31 for that year and January 1 to 15 for the previous year. Other dates hide it. The last page now says “Keep this page”, and the routine card sits after recurring check-ins and backfill.
+- Added RoutineDayPolicyTest covering the 4:00 a.m. boundary, yesterday-only backfill, routine hours, and yearbook visibility and year selection.
+
 v3.3.2
 - Fixed daily and weekday repeating check-ins disappearing on public holidays: check-in presets no longer inherit the holiday-skip rule intended for plan templates, and the upgrade repairs existing templates automatically. Custom repeats still honor the user's holiday choice.
 - Rebalanced the Check-in page: today's check-in tasks lead the screen again, while early-rise and bedtime records sit between tasks and recurring-item management on a lighter warm panel instead of a large dark block.

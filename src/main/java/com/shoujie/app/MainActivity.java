@@ -399,6 +399,31 @@ public class MainActivity extends ShoujieActivity {
         if (returnRevealFrame != null && returnRevealFrame.isPrepared()) {
             returnRevealFrame.startReveal();
         }
+        maybeAskPendingPlan();
+    }
+
+    /** After a focus session ends, ask once whether its linked plan was completed. */
+    private void maybeAskPendingPlan() {
+        if (splashActive) return;
+        final long id = LockManager.takePendingPlanConfirm(this);
+        if (id <= 0L) return;
+        final Db db = Db.get(this);
+        final Db.Occurrence o = db.getOccurrence(id);
+        if (o == null || !Util.STATUS_PENDING.equals(o.status)) return;
+        new AppDialog.Builder(this)
+                .setTitle(Lang.t("这段专注结束了"))
+                .setMessage(o.title + "\n\n" + Lang.t("这段专注完成了吗？可以如实选，不会自动替你勾上。"))
+                .setPositiveButton(Lang.t("完成了"), (d, w) -> {
+                    db.markDone(id);
+                    toast(Lang.t("已标记为完成。"));
+                    refreshCurrentTab();
+                    WidgetSupport.updateAll(this);
+                })
+                .setNeutralButton(Lang.t("还差一点"), (d, w) ->
+                        toast(Lang.t("已保留为未完成，下次可以接着做。")))
+                .setNegativeButton(Lang.t("不再进行"), (d, w) ->
+                        toast(Lang.t("已保留记录，不再追问。")))
+                .show();
     }
 
 
@@ -2646,8 +2671,14 @@ public class MainActivity extends ShoujieActivity {
         refreshRoutineCards(checkinView);
         checkinView.findViewById(R.id.checkin_add).setOnClickListener(v ->
                 startActivityForResult(new Intent(MainActivity.this, AddCheckinActivity.class), 102));
-        String today = Util.today();
+        View routinePanel = checkinView.findViewById(R.id.routine_panel);
+        if (routinePanel != null && routinePanel.getParent() instanceof ViewGroup) {
+            ((ViewGroup) routinePanel.getParent()).bringChildToFront(routinePanel);
+        }
+        String today = Util.routineToday();
+        String yesterday = Util.shiftDate(today, -1);
         db.ensureDay(today);
+        db.ensureDay(yesterday);
         List<Db.Occurrence> all = db.occurrencesForDate(today);
         List<Db.Occurrence> checkins = new ArrayList<>();
         for (Db.Occurrence o : all) {
@@ -2684,13 +2715,49 @@ public class MainActivity extends ShoujieActivity {
         manageTemplates.setOnClickListener(v -> showCheckinTemplateManager(db, checkinTemplates));
         checkinView.findViewById(R.id.checkin_template_empty).setVisibility(
                 count == 0 ? View.VISIBLE : View.GONE);
+        final List<Db.Occurrence> backfill = new ArrayList<>();
+        for (Db.Occurrence o : db.occurrencesForDate(yesterday)) {
+            if (!Util.TIME_CHECKIN.equals(o.timeType)
+                    || !Util.STATUS_PENDING.equals(o.status)) continue;
+            if (o.templateId > 0 && !db.isTemplateActive(o.templateId)) continue;
+            backfill.add(o);
+        }
+        TextView backfillButton = (TextView) checkinView.findViewById(R.id.checkin_backfill);
+        if (backfillButton != null) {
+            backfillButton.setVisibility(backfill.isEmpty() ? View.GONE : View.VISIBLE);
+            if (!backfill.isEmpty()) {
+                backfillButton.setText(Lang.t("补卡 · 昨天还有 ") + backfill.size()
+                        + Lang.t(" 项待打卡"));
+                backfillButton.setOnClickListener(v -> showBackfillDialog(backfill));
+            } else {
+                backfillButton.setOnClickListener(null);
+            }
+        }
         Ui.bindPressAnimations(checkinView);
         Skin.applyAccentToView(this, checkinView);
     }
 
+    private void showBackfillDialog(final List<Db.Occurrence> items) {
+        CharSequence[] labels = new CharSequence[items.size()];
+        for (int i = 0; i < items.size(); i++) {
+            labels[i] = items.get(i).title;
+        }
+        new AppDialog.Builder(this)
+                .setTitle(Lang.t("补卡 · 昨天"))
+                .setMessage(Lang.t("只能补前一天（凌晨 4 点前仍算昨天）的缺卡记录。"))
+                .setItems(labels, (dialog, which) -> {
+                    Intent i = new Intent(MainActivity.this, CheckinActivity.class);
+                    i.putExtra("occurrence_id", items.get(which).id);
+                    i.putExtra("backfill", true);
+                    startActivityForResult(i, 103);
+                })
+                .setNegativeButton(Lang.t("取消"), null)
+                .show();
+    }
+
     private void refreshRoutineCards(View root) {
         if (root == null) return;
-        String today = Util.today();
+        String today = Util.routineToday();
         bindRoutineCard(root, R.id.routine_wake_card, R.id.routine_wake_time,
                 R.id.routine_wake_meta, RoutineCheckins.WAKE, today, true);
         bindRoutineCard(root, R.id.routine_sleep_card, R.id.routine_sleep_time,
@@ -2712,7 +2779,12 @@ public class MainActivity extends ShoujieActivity {
     }
 
     private void onRoutineCardClick(final String kind, final boolean wake) {
-        final String today = Util.today();
+        final String today = Util.routineToday();
+        int minuteOfDay = Util.nowMinuteOfDay();
+        if (!Util.routineWindowOpen(RoutineCheckins.WAKE.equals(kind) ? 0 : 1, minuteOfDay)) {
+            toast(Lang.t(wake ? "早起打卡时间为 04:00–11:00。" : "晚安打卡从 18:00 开始。"));
+            return;
+        }
         final long at = RoutineCheckins.time(this, kind, today);
         if (at <= 0L) {
             RoutineCheckins.mark(this, kind, today);
@@ -4856,12 +4928,19 @@ public class MainActivity extends ShoujieActivity {
                 startActivity(new Intent(MainActivity.this, ReviewActivity.class)));
         View yearBook = meView.findViewById(R.id.btn_yearbook);
         if (yearBook != null) {
-            TextView eyebrow = (TextView) meView.findViewById(R.id.yearbook_eyebrow);
-            if (eyebrow != null) {
-                eyebrow.setText(Lang.t("年度回顾 · ") + YearInReviewActivity.currentYear());
+            final int reviewYear = YearInReviewActivity.currentYear();
+            yearBook.setVisibility(reviewYear > 0 ? View.VISIBLE : View.GONE);
+            if (reviewYear > 0) {
+                TextView eyebrow = (TextView) meView.findViewById(R.id.yearbook_eyebrow);
+                if (eyebrow != null) {
+                    eyebrow.setText(Lang.t("年度回顾 · ") + reviewYear);
+                }
+                yearBook.setOnClickListener(v -> {
+                    Intent i = new Intent(MainActivity.this, YearInReviewActivity.class);
+                    i.putExtra("year", reviewYear);
+                    startActivity(i);
+                });
             }
-            yearBook.setOnClickListener(v ->
-                    startActivity(new Intent(MainActivity.this, YearInReviewActivity.class)));
         }
         meView.findViewById(R.id.btn_history).setOnClickListener(v ->
                 startActivity(new Intent(MainActivity.this, BatchDeleteActivity.class)));

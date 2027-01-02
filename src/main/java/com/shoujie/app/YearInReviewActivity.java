@@ -23,13 +23,19 @@ public final class YearInReviewActivity extends ShoujieActivity implements YearB
     private YearBookPolicy.Recap recap;
 
     public static int currentYear() {
-        return Calendar.getInstance().get(Calendar.YEAR);
+        return Util.reviewYear();
     }
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        year = getIntent().getIntExtra("year", currentYear());
+        year = getIntent().getIntExtra("year", 0);
+        if (year <= 0) year = currentYear();
+        if (year <= 0) {
+            toast(Lang.t("年度回顾在每年 12 月 16 日至次年 1 月 15 日开放。"));
+            finish();
+            return;
+        }
         recap = load(year);
         view = new YearBookView(this, recap, isClaimed());
         view.setListener(this);

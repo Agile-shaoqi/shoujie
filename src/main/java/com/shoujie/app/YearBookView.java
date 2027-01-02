@@ -444,7 +444,7 @@ public final class YearBookView extends View {
                 Lang.t("再看一遍"), 34f);
         fitted(c, Lang.t(claimed ? "已收下 · 可按上滑回到第一页" : "别急着跳过，先把这一页留给自己。"),
                 540f, 1692f, 900f, 27f, 0x99C5D8CC, sans, Paint.Align.CENTER);
-        footerDark(c, "04");
+        footerDark(c, "last");
     }
 
     private void drawMedallion(Canvas c, float cx, float cy) {
@@ -564,12 +564,16 @@ public final class YearBookView extends View {
 
     private void footer(Canvas c, float baseline, int brandColor, int hintColor, String page) {
         text(c, "守界 · " + Lang.t("每一次专注，都算数。"), 76f, baseline, 28f, brandColor, serif);
-        text(c, page + " / 04  ·  " + Lang.t("上滑继续"), 1004f, baseline, 25f, hintColor, sans, Paint.Align.RIGHT);
+        String tail = "last".equals(page) ? Lang.t("留住这一页") : Lang.t("上滑继续");
+        String shown = "last".equals(page) ? "04" : page;
+        text(c, shown + " / 04  ·  " + tail, 1004f, baseline, 25f, hintColor, sans, Paint.Align.RIGHT);
     }
 
     private void footerDark(Canvas c, String page) {
         text(c, "守界 · " + Lang.t("每一次专注，都算数。"), 76f, 2220f, 28f, 0xFFE7D9BD, serif);
-        text(c, page + " / 04  ·  " + Lang.t("上滑继续"), 1004f, 2220f, 25f, 0xFF9DB9AC, sans, Paint.Align.RIGHT);
+        String tail = "last".equals(page) ? Lang.t("留住这一页") : Lang.t("上滑继续");
+        String shown = "last".equals(page) ? "04" : page;
+        text(c, shown + " / 04  ·  " + tail, 1004f, 2220f, 25f, 0xFF9DB9AC, sans, Paint.Align.RIGHT);
     }
 
     private void line(Canvas c, float x1, float y1, float x2, float y2, int color) {
